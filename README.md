@@ -1,43 +1,38 @@
-# Siri 大模型 · 小火箭与圈 X
+# Siri-LLM · 圈 X 账号登录测试版
 
-基于 [SirilLM/siri-llm 1.7.0](https://github.com/SirilLM/siri-llm/tree/23b18610cf9debde62db45addc9675fd23b4b366)，原作者 baby（Yu9191），由 gudandewo 独立存档。仅分发两种配置，保留上游共用脚本与原版设置页。脚本中的平台兼容分支随原文件保留。四个运行脚本与上述上游提交逐字节一致，两份配置只替换脚本和图标下载地址。无需访问原仓库即可安装和运行，使用模型仍需相应服务。
+此分支基于正式版 1.7.0，供 iPhone 真机验证。仅改圈 X，正式版 main 与小火箭订阅不变。尚未完成真实 OpenAI 授权、Safari 回调或手机网络验证。
 
-## 安装 1.7.0 原版功能版
+## 安装
 
-先停用旧版及其他匹配同一域名的重写，只开启一个客户端。使用自己的 MITM 证书，在 iOS 安装描述文件，并在「设置 → 通用 → 关于本机 → 证书信任设置」中信任该证书。开启 HTTPS 解密，仅对配置列出的三个主机生效，避免扩大范围。
+停用正式版同名重写，不要两份同时开。把下面两条分别放在现有对应段落下。缺少段落时才新增标题。保存后刷新远程资源，确认已启用重写与 MITM。无需在本机存放 JS 文件。请勿将 auth.openai.com、api.openai.com 加入解密范围，不要在抓包或记录请求体时登录。
 
-- **Shadowrocket 2.2.78 或更高版本**。在「配置 → 模块」中添加下方远程模块并启用。保留 WebView 引擎。
-- **Quantumult X**。开启重写，在「重写 → 引用」中添加下方远程重写并启用。不要把它当作整份配置导入。
+```ini
+[rewrite_remote]
+https://raw.githubusercontent.com/gudandewo/siri-llm/feature/chatgpt-login-qx/Siri.LLM.quanx.conf, tag=SiriLoginBeta, enabled=true
 
-小火箭模块
+[http_backend]
+https://raw.githubusercontent.com/gudandewo/siri-llm/0dcc77b8f5f55048c81348816366488d9f8f5c6a/dist/QXLogin.js, tag=SiriLogin, path=^/siri-llm/
+```
 
-https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.shadowrocket.sgmodule
+## 登录和切换
 
-圈 X 重写
+1. 在 Safari 地址栏输入 `http://127.0.0.1:9999/siri-llm/`，保留末尾斜线。也可在「反馈与申诉」打开原面板，在「维护」中点「ChatGPT 套餐登录与切换」。如果打不开或提示本机请求失败，先停止登录，检查本机服务与重写是否已加载。
+2. 在本机页面点 Continue with ChatGPT。仅在官方授权页面登录，核对应用名称 Siri-LLM 和所需权限。首次授权会注册一个客户端。授权成功后浏览器应回到本机页面。不要分享回调链接或验证码。
+3. 点「获取可用模型」，选择账号实际可用的模型，再点「启用 ChatGPT 套餐」。授权本身不会切换模式。用无隐私内容测试 Siri，检查 ChatGPT 用量。原面板的服务商、余额、测试按钮仍属 API Key 配置，不能用于判断套餐是否生效。
+4. 本机页可以切回 Key 模式，或退出并清除本机凭证。使用其他账号前请退出并选择注册其他账号。仅保留最近一个注册标识。卸载前请退出并在 ChatGPT 设置中检查授权，然后删除本机服务行，恢复 [main 版](https://github.com/gudandewo/siri-llm/tree/main) 重写并刷新。
 
-https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.quanx.conf
+## 限制与风险
 
-连接代理后进入 **iOS 设置 → 千问 → 反馈与申诉**。确认显示 Siri 大模型面板再输入密钥。选择服务商和模型，保存并用不含隐私的问题测试。首次先核实服务商侧用量。写作、视觉、绘图和搜索按需开启。若出现普通网页，请先检查证书、脚本下载和重写冲突。
+- 仅适用于获准使用套餐的账号。用量受账号、工作区和可用点数限制。文字、续聊、撰写和图像输入取决于所选模型。沿用原面板的联网搜索开关。套餐接口不支持生成图片。圈 X 需缓冲完整 SSE 后才能回送 Siri，长回答可能超时。
+- 账号模式仅向官方 Responses 接口提交问题。脚本捕获的失败不会自动改用 API Key 或重发给千问。原版模式的回退行为不变。若重写根本没执行，脚本不能控制系统原始请求。
+- 本机服务仅接受指定 Host，操作要求同源 Origin 和专用请求头。使用 PKCE、state、nonce 和 RS256 验签。令牌不写入网页存储或 Git。圈 X 的 $prefs 是共享脚本存储，不具备独立钥匙串隔离。其他脚本、备份和抓包可能泄露凭证。只在所有脚本可信的设备上测试，建议默认不勾选续期。短会话到期需重登，续期模式在接近过期时按需轮换。并发保护依赖圈 X 的共享存储，非原子锁。退出后请到 ChatGPT 设置断开不再使用的授权。退出不会清空原版的对话缓存或 API Key。
+- 登录页仅供本机 Safari 使用。若授权失败，请仅报告页面错误文字，勿发送包含地址栏、令牌或账号的截图。不要改用 Cookie 或复制网页登录凭证。
+- 无自动同步或自动部署。测试分支内的脚本均锁定到提交。更新时核对两条配置，尤其是本机服务地址。
 
-## 更新和回退
+## 开发验证
 
-首次切换时，把原来的固定版本地址替换为上方对应的 `main` 地址，不要同时启用两份配置。以后刷新同一地址即可获取本仓库发布的版本。如需手动控制更新时间，请关闭客户端的资源自动刷新。
+在含完整历史的仓库运行 `python3 login/build.py`，再运行 `node login/test.cjs` 和 `node login/ui-test.cjs`（Node 24）。测试使用临时 RSA 密钥和模拟网络，不会扣费。构建从本仓库固定历史读取原版脚本。
 
-本仓库不自动同步上游。只有收到明确更新请求后，维护者才会核对版本、审查代码差异与许可证，验证后手动发布。每版配置中的脚本和图标仍锁定到本仓库的具体提交。
+参考 [OpenAI 开源授权规范](https://developers.openai.com/siwc/token-sharing-open-source)、[接口限制](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) 和 [Quantumult X 本机服务示例](https://github.com/crossutility/Quantumult-X/blob/master/sample-backend.js)。
 
-如需回退，在配置文件的提交历史中打开目标版本，复制该版本的 Raw 链接，替换当前引用并刷新缓存。恢复常规更新时换回上方地址。
-
-## 安全与隐私
-
-- MITM 可读取匹配流量。仅信任自己控制的证书，勿分享私钥、面板地址、抓包、日志或配置备份。面板地址包含令牌，约两小时无活动后失效，使用会续期。运行环境缺少加密随机数接口时，上游会退回普通随机数。
-- 密钥保存在客户端持久化存储中，不应视作系统钥匙串。使用限额、可撤销的独立密钥。自定义模型、中转、联网搜索、外链图片下载和日志均按原版运行。只向可信 HTTPS 接口提供密钥，重定向时鉴权头的处理取决于客户端。DEBUG 日志可能含对话片段，日常请关闭详细日志。
-- 关闭接管、遇到无法识别的请求或未捕获异常时，原请求可能交给千问。模型、绘图服务或配置的中转会收到相关内容，外链图片可能触发对其他域名的访问。续聊及统计会使用本地存储。仅在重写正常生效时使用设置面板。
-- 固定提交防止上游后续代码自动生效，无法冻结模型服务或客户端自身的行为。审查新版时须对照实际分发脚本、配置、图标及依赖，重点检查外发数据、远程代码加载、密钥、日志、跳转和异常回退。发现未解释的新行为先暂停发布。
-
-## 卸载
-
-先在原面板逐项清除密钥并保存，包括自定义服务商，清除统计。停用并删除模块或重写，清理本项目脚本缓存和对应持久化数据。删除订阅不保证删除密钥或历史。如有疑虑，在服务商处撤销密钥。若其他规则不再使用该证书，再关闭解密、取消信任并删除对应描述文件。
-
-## 许可与致谢
-
-Copyright (c) 2026 baby (Yu9191)。保留 [MIT 许可](LICENSE) 和 [第三方声明](NOTICE)。脚本包含 VirgilClyne（NSNanoCat）的 @nsnanocat/util 2.7.5，见 [Apache 2.0 全文](licenses/NSNanoCat-util.txt)。感谢 leozvc、lijedi、find-deer-by-dust、macdaox 及上游所有贡献者。本项目与千问及其关联公司无关，仅供学习交流，请合法合规使用。
+原项目 [SirilLM/siri-llm](https://github.com/SirilLM/siri-llm/tree/23b18610cf9debde62db45addc9675fd23b4b366)，Copyright (c) 2026 baby (Yu9191)。gudandewo 增加圈 X 账号登录、请求处理与面板入口。保留 [MIT 许可](LICENSE)、[第三方声明](NOTICE) 和 [Apache 2.0 许可](licenses/NSNanoCat-util.txt)。
