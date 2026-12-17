@@ -72,7 +72,7 @@ async function test(q){
  assert.equal(ctx.s.plan.stats.ok,21);assert.equal(ctx.s.plan.stats.tokens,3297);
  assert.equal(ctx.s.plan.history.length,20);assert.equal(ctx.s.plan.history[0].tokens,157);
  assert(JSON.stringify(ctx.planStats()).includes('Token 用量'));
- assert(JSON.stringify(ctx.planCard()).includes('chatgpt.com/settings/usage'));
+ assert(!JSON.stringify(ctx.planCard()).includes('chatgpt.com/settings/usage'));
  const key=Object.keys(db).find(k=>k.includes('QXLogin.v1.usage.'));
  assert(key&&!/SECRET|hello|PRIVATE_REPLY/.test(db[key]));
  const sessionKey='SiriLLM.QXLogin.v1.session',savedSession=db[sessionKey];

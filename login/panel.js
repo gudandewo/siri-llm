@@ -67,7 +67,6 @@ function planCard(){
   const btn=(text,onclick,primary=false)=>G({text,onclick,primary,disabled:planBusy});
   const rows=[Se("当前模式",p.enabled?"ChatGPT 套餐":"API Key")];
   if(p.signed){
-    rows.push(le(fe("套餐额度与点数"),d("a",{class:"link",href:"https://chatgpt.com/settings/usage",rel:"noreferrer noopener",target:"_blank"},"查看官方用量 ↗")));
     if(p.model)rows.push(Se("套餐模型",p.model));
     rows.push(Se("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){
