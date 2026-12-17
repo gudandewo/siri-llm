@@ -29,8 +29,9 @@ async function mock(r){
  if(fail==='unsupported')return {statusCode:400,body:JSON.stringify({error:{param:'tools[0].type',message:'redact-me'}})};
  if(fail==='rate')return {statusCode:429,body:'redact-me'};
  const output=[{type:'message',content:[{type:'output_text',text:'SIRI_OK'}]}];
- if(payload.tools && fail!=='skip')output.unshift({type:'web_search_call',status:'completed'});
- return ok('data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output}})+'\n\n')
+ if(payload.tools && fail!=='skip' && fail!=='event')output.unshift({type:'web_search_call',status:'completed'});
+ const prefix=fail==='event'?'data: {"type":"response.web_search_call.completed"}\n\n':'';
+ return ok(prefix+'data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output}})+'\n\n')
 }
 function run(n,request){
  return new Promise((resolve,reject)=>{
@@ -51,7 +52,7 @@ async function start(renew=true){
  assert.equal(x.challenge,crypto.createHash('sha256').update(verifier).digest('hex'));
  return {state,code:'fake',client_id:'oaiapp_test'}
 }
-const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':'Siri'},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:question}}]})});
+const ask=(question='hello',agent='Siri',previous=[])=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':agent},body:JSON.stringify({input:[...previous,{type:'message',message:{role:'user',content:question}}]})});
 (async()=>{
  const page=await run('QXLogin',{path,headers});assert.match(page.body,/Continue with ChatGPT/);
  new vm.Script(page.body.split('<script>')[1].split('</script>')[0]);
@@ -73,12 +74,34 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  a=await ask('今天的热点新闻');assert.match(a.body,/SIRI_OK/);
  assert.deepEqual(payload.tools,[{type:'web_search'}]);assert.equal(payload.model,'demo');
  assert(!payload.tool_choice&&!payload.reasoning&&!payload.store);
+ const short=()=>payload.instructions.includes('Siri 新闻简报');
+ assert(short());assert.match(payload.instructions,/110/);assert.match(payload.instructions,/当前时间/);
+ for(const q of ['实时新闻','帮我查询实时新闻','今天有什么热点新闻？','今日要闻','播报今天的科技新闻','查询今天最重要的一条国际新闻','帮我联网查询今天的国内外热点新闻，并注明消息来源。']){
+   const startCalls=calls;
+   a=await ask(q);assert(short(),q);assert.equal(calls,startCalls+1);
+   assert.equal(payload.input[0].content[0].text,q);assert.equal(payload.model,'demo');
+   assert(!payload.max_output_tokens&&!payload.max_tool_calls);
+ }
+ const prior=[{type:'message',message:{role:'user',content:'实时新闻'}},{type:'message',message:{role:'assistant',content:'PREVIOUS_TURN'}}];
+ db.SiriLLMSettings=JSON.stringify({WebSearch:'1',SystemPrompt:'CUSTOM_INSTRUCTION'});
+ await ask('实时新闻','Siri',prior);assert(short());assert.equal(payload.input.length,1);
+ assert.match(payload.instructions,/CUSTOM_INSTRUCTION/);assert(!JSON.stringify(payload).includes('PREVIOUS_TURN'));
+ for(const q of ['解释一下实时新闻这个词','不要联网查询实时新闻','详细分析今天的新闻','第二条具体说说','帮我写一篇新闻稿','新闻学是什么','翻译“实时新闻”']){
+   await ask(q,'Siri',prior);assert(!short(),q);assert.equal(payload.input.length,3)
+ }
+ for(const agent of ['WritingTools','VisualIntelligence']){
+   await ask('实时新闻',agent);assert(!short(),agent)
+ }
+ fail='skip';a=await ask('实时新闻');assert.match(a.body,/未确认联网/);assert.doesNotMatch(a.body,/SIRI_OK/);
+ fail='event';a=await ask('实时新闻');assert.match(a.body,/SIRI_OK/);fail='';
+ db.SiriLLMSettings=JSON.stringify({WebSearch:'1'});
  await ask();assert.equal(payload.model,'demo');assert.equal(payload.tools[0].type,'web_search');
  for(const [mode,msg] of [['timeout','联网请求超时'],['dns','联网请求域名解析失败'],['unsupported','联网搜索工具被拒绝']]){
-   fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);
+   const before=calls;fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);assert.equal(calls,before+1);
+   if(mode==='timeout')assert.match(a.body,/新闻简报 · 联网请求超时/);
  }
  fail='skip';a=await ask('你好');assert.match(a.body,/SIRI_OK/);fail='';
- db.SiriLLMSettings=JSON.stringify({WebSearch:'0'});await ask('新闻');assert(!payload.tools);
+ db.SiriLLMSettings=JSON.stringify({WebSearch:'0'});await ask('实时新闻');assert(!payload.tools&&!short());
  const k='SiriLLM.QXLogin.v1.session';db[k]=JSON.stringify({...JSON.parse(db[k]),expires:0});
  await Promise.all([ask(),ask()]);assert.equal(refresh,1);assert.equal(JSON.parse(db[k]).refresh,'r1');
  fail='rate';a=await ask();assert.doesNotMatch(a.body,/redact-me/);assert.match(a.body,/用量/);
