@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siri-LLM · ChatGPT</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.6 system-ui}body{margin:8vh auto;padding:0 22px;max-width:450px}
+h1{font-size:27px;margin:8px 0}small,p,label{font-size:14px;opacity:.8}[hidden]{display:none!important}button,select{display:block;width:100%;font:inherit;border:1px solid #8886;padding:12px;border-radius:14px;margin:14px 0}button{cursor:pointer}button:disabled{opacity:.45}
+.primary{color:Canvas;background:CanvasText}a{color:#2685db}#msg{color:#c67a18}aside{padding:14px;border:1px solid #8886;border-radius:15px}
+</style>
+<small>SIRI-LLM　/　QUANTUMULT X</small><h1>使用 ChatGPT 套餐</h1>
+<p>符合条件的 Plus、Pro 账号可使用套餐额度或可用点数。只在 OpenAI 官方页面登录。本页不收集密码。</p>
+<aside id="state">正在读取本机状态…</aside><div id="msg" role="status"></div>
+<section id="guest" hidden>
+<p>授权保存在圈 X 的共享脚本存储中，同一客户端的其他脚本可能读取。仅在信任所有脚本时使用。默认不保存续期凭证。</p>
+<label><input id="renew" type="checkbox"> 保存续期凭证，到期按需续期</label>
+<button id="start" class="primary">Continue with ChatGPT</button>
+<button id="fresh" hidden>注册其他账号或工作区</button></section>
+<section id="member" hidden>
+<button id="models">获取可用模型</button><select id="model" aria-label="ChatGPT 模型" hidden></select>
+<button class="primary" id="enable" disabled>启用 ChatGPT 套餐</button>
+<button id="disable">切回原版 API Key 模式</button><button id="logout">退出并清除本机凭证</button></section>
+<p>套餐模式接管 Siri、写作和识图请求。接口失败时不会自动改用 API Key。套餐用量与授权请在 <a href="https://chatgpt.com/" rel="noreferrer">ChatGPT 设置</a> 中管理。</p>
+<script>
+const el=id=>document.getElementById(id);
+async function api(op,data={}){
+ const r=await fetch('/siri-llm/api',{method:'POST',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json','X-Siri-Local':'1'},body:JSON.stringify({op,...data})});
+ const x=await r.json();if(!r.ok)throw Error(x.error||'本机请求失败');return x
+}
+let busy=false;
+async function run(fn){
+ if(busy)return;busy=true;el('msg').textContent='处理中…';
+ try{el('msg').textContent=await fn()||''}catch(e){el('msg').textContent=e.message}finally{busy=false}
+}
+async function show(){
+ const s=await api('status');el('guest').hidden=s.signed;el('member').hidden=!s.signed;el('fresh').hidden=!s.known;
+ el('state').textContent=(s.enabled?'套餐模式 · '+(s.model||'需重新登录'):'原版 API Key 模式')+(s.signed?' · 已登录，访问凭证到期时间 '+new Date(s.expires).toLocaleString():' · 未登录');
+}
+async function start(fresh){
+ const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,'0')).join('');
+ const {params,challenge}=await api('start',{fresh,uuid:crypto.randomUUID(),renew:el('renew').checked,state:random(),nonce:random(),verifier:random()});
+ params.code_challenge=btoa(String.fromCharCode(...challenge.match(/../g).map(v=>parseInt(v,16)))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
+ location.assign('https://auth.openai.com/api/accounts/authorize?'+new URLSearchParams(params))
+}
+el('start').onclick=()=>run(()=>start(false));el('fresh').onclick=()=>run(()=>start(true));
+el('models').onclick=()=>run(async()=>{
+ const {list}=await api('models');el('model').replaceChildren(...list.map(([id,name])=>new Option(name,id)));
+ el('model').hidden=false;el('enable').disabled=false
+});
+for(const op of ['enable','disable','logout'])el(op).onclick=()=>run(async()=>{
+ const x=await api(op,{model:el('model').value});if(op==='logout'){el('enable').disabled=true;el('model').replaceChildren();el('model').hidden=true}
+ await show();return x.message||'已切换'
+});
+run(async()=>{
+ if(location.pathname.endsWith('/callback')){
+  const q=new URLSearchParams(location.search);history.replaceState(null,'','/siri-llm/');
+  try{await api('finish',{state:q.get('state'),code:q.get('code'),error:q.get('error'),client_id:q.get('client_id')})}finally{await show()}
+  return '授权成功。请获取模型并选择启用。'
+ }
+ await show()
+});
+</script></html>
