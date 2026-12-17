@@ -2,7 +2,7 @@
 
 基于 [SirilLM/siri-llm 1.7.0](https://github.com/SirilLM/siri-llm/tree/23b18610cf9debde62db45addc9675fd23b4b366)，原作者 baby（Yu9191），由 gudandewo 独立存档。仅分发两种配置，保留上游共用脚本与原版设置页。脚本中的平台兼容分支随原文件保留。四个运行脚本与上述上游提交逐字节一致，两份配置只替换脚本和图标下载地址。无需访问原仓库即可安装和运行，使用模型仍需相应服务。
 
-## 安装 1.7.0 原版功能固定版
+## 安装 1.7.0 原版功能版
 
 先停用旧版及其他匹配同一域名的重写，只开启一个客户端。使用自己的 MITM 证书，在 iOS 安装描述文件，并在「设置 → 通用 → 关于本机 → 证书信任设置」中信任该证书。开启 HTTPS 解密，仅对配置列出的三个主机生效，避免扩大范围。
 
@@ -11,19 +11,21 @@
 
 小火箭模块
 
-https://raw.githubusercontent.com/gudandewo/siri-llm/ab0610ae415a6b6080d5625ae8916eb2b9e78ac8/Siri.LLM.shadowrocket.sgmodule
+https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.shadowrocket.sgmodule
 
 圈 X 重写
 
-https://raw.githubusercontent.com/gudandewo/siri-llm/ab0610ae415a6b6080d5625ae8916eb2b9e78ac8/Siri.LLM.quanx.conf
+https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.quanx.conf
 
 连接代理后进入 **iOS 设置 → 千问 → 反馈与申诉**。确认显示 Siri 大模型面板再输入密钥。选择服务商和模型，保存并用不含隐私的问题测试。首次先核实服务商侧用量。写作、视觉、绘图和搜索按需开启。若出现普通网页，请先检查证书、脚本下载和重写冲突。
 
 ## 更新和回退
 
-已安装[此前隐私版](https://github.com/gudandewo/siri-llm/blob/1660166c96d827715febf899da6214c8ce825403/README.md)的用户需要手动替换引用地址。不要同时启用两版。
+首次切换时，把原来的固定版本地址替换为上方对应的 `main` 地址，不要同时启用两份配置。以后刷新同一地址即可获取本仓库发布的版本。如需手动控制更新时间，请关闭客户端的资源自动刷新。
 
-配置和依赖均使用完整提交哈希。没有同步、升级或定时工作流。客户端刷新相同地址只会取回固定版本。有自动刷新选项时可关闭。仅由维护者收到明确更新请求后核对上游版本、审查差异与许可证，再提交资源、固定配置、验证匿名下载和设置入口，最后更新本页。保留旧提交，禁止重写历史。回退时从旧版 README 复制对应链接，替换当前引用并刷新脚本缓存。
+本仓库不自动同步上游。只有收到明确更新请求后，维护者才会核对版本、审查代码差异与许可证，验证后手动发布。每版配置中的脚本和图标仍锁定到本仓库的具体提交。
+
+如需回退，在配置文件的提交历史中打开目标版本，复制该版本的 Raw 链接，替换当前引用并刷新缓存。恢复常规更新时换回上方地址。
 
 ## 安全与隐私
 
