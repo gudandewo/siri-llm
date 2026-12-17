@@ -14,6 +14,16 @@ https://raw.githubusercontent.com/gudandewo/siri-llm/feature/chatgpt-login-qx/Si
 https://raw.githubusercontent.com/gudandewo/siri-llm/0dcc77b8f5f55048c81348816366488d9f8f5c6a/dist/QXLogin.js, tag=SiriLogin, path=^/siri-llm/
 ```
 
+## 启用本机 HTTP 服务
+
+在圈 X 设置中进入 HTTP Backend（HTTP 后端），开启该功能的独立开关。检查监听地址为 `127.0.0.1`，端口为 `9999`。仅供本机使用，不要开放到局域网。确认列表中已有 SiriLogin，不必重复添加。首次启用后断开并重新连接圈 X。
+
+若 Safari 提示无法连接服务器，先核对以上开关、端口和当前生效的配置。可在同一 `[http_backend]` 段临时添加下面的诊断行，保存并更新资源后访问 `http://127.0.0.1:9999/qxtest/`。看到 QX OK 表示该路径已响应，测试结束可删除诊断行。
+
+```ini
+https://raw.githubusercontent.com/gudandewo/siri-llm/4f8840462d40dacc68eb9474a04cd09bc7e91ba4/dist/QXCheck.js, tag=QXCheck, path=^/qxtest/, enabled=true
+```
+
 ## 登录和切换
 
 1. 在 Safari 地址栏输入 `http://127.0.0.1:9999/siri-llm/`，保留末尾斜线。也可在「反馈与申诉」打开原面板，在「维护」中点「ChatGPT 套餐登录与切换」。如果打不开或提示本机请求失败，先停止登录，检查本机服务与重写是否已加载。
