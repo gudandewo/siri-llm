@@ -24,6 +24,10 @@ async function mock(r){
  assert.equal(r.headers.Authorization,'Bearer test'+refresh);
  if(r.url===api+'/models')return ok({models:[{visibility:'hidden',slug:'x'},{visibility:'list',slug:'demo',display_name:'Demo'}]});
  assert.equal(r.url,api+'/responses');payload=JSON.parse(r.body);assert.equal(payload.stream,true);assert.equal(payload.store,false);
+ if(fail==='context'&&payload.tools[0].search_context_size)return {statusCode:400,body:JSON.stringify({error:{param:'tools[0].search_context_size'}})};
+ if(fail==='timeout')throw {error:'The request timed out. redact-me'};
+ if(fail==='dns')throw {code:-1003,message:'redact-me'};
+ if(fail==='unsupported')return {statusCode:400,body:JSON.stringify({error:{param:'tools[0].type',message:'redact-me'}})};
  if(fail==='rate')return {statusCode:429,body:'redact-me'};
  const output=[{type:'message',content:[{type:'output_text',text:'SIRI_OK'}]}];
  if(payload.tools && fail!=='skip')output.unshift({type:'web_search_call',status:'completed'});
@@ -62,6 +66,11 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  let a=await ask();assert.match(a.body,/SIRI_OK/);assert.equal(payload.input[0].content[0].text,'hello');
  assert(!payload.tools);
  a=await ask('今天的热点新闻');assert.match(a.body,/SIRI_OK/);assert.equal(payload.tools[0].type,'web_search');assert.equal(payload.tool_choice,'required');
+ assert.equal(payload.tools[0].search_context_size,'low');
+ for(const [mode,msg] of [['timeout','联网请求超时'],['dns','联网请求域名解析失败'],['unsupported','联网搜索工具被拒绝']]){
+   fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);
+ }
+ fail='context';a=await ask('今天新闻');assert.match(a.body,/SIRI_OK/);assert.equal(payload.tools[0].search_context_size,undefined);
  fail='skip';a=await ask('联网查热搜');assert.match(a.body,/未确认本次联网/);assert.doesNotMatch(a.body,/SIRI_OK/);fail='';
  await ask('不要联网，解释新闻一词');assert(!payload.tools);
  db['SiriLLM.QXLogin.v1.search']='false';await ask('新闻');assert(!payload.tools);
