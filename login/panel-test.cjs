@@ -22,10 +22,13 @@ async function test(q){
  assert.equal(start.params.redirect_uri,'http://127.0.0.1:9999/siri-llm/callback');
  assert(!(await invoke('finish')).ok);
  db['SiriLLM.QXLogin.v1.session']=JSON.stringify({client:'fake',access:'SECRET',expires:Date.now()+3600000});
- const ctx={window:{addEventListener(){}},s:await invoke(),G:o=>o,d:(tag,props,...children)=>({tag,props,children}),C(){},Wo(){},F:(_,b)=>invoke(b.op,b),he(){},Nt:async()=>true,u:{},crypto:require('node:crypto').webcrypto,URLSearchParams,btoa,location:{assign:url=>ctx.url=url}};
+ const ctx={window:{addEventListener(){}},s:await invoke(),Fo:checked=>checked,G:o=>o,d:(tag,props,...children)=>({tag,props,children}),C(){},Wo(){},F:(_,b)=>invoke(b.op,b),he(){},Nt:async()=>true,u:{},crypto:require('node:crypto').webcrypto,URLSearchParams,btoa,location:{assign:url=>ctx.url=url}};
  for(const fn of ['Se','te','le','oe','ke','Oe'])ctx[fn]=(...args)=>args;
  vm.runInNewContext(fs.readFileSync(__dirname+'/panel.js','utf8'),ctx);
  assert(JSON.stringify(ctx.planCard()).includes('获取可用模型'));
+ assert(ctx.s.plan.search);
+ await ctx.planAction('search',{enabled:false});assert(!(await invoke()).plan.search);
+ await ctx.planAction('search',{enabled:true});assert((await invoke()).plan.search);
  await ctx.planAction('models');
  assert(JSON.stringify(ctx.planCard()).includes('Demo'));
  await ctx.planAction('enable',{model:'demo'});

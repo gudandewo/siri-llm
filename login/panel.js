@@ -33,6 +33,8 @@ function planCard(){
   const btn=(text,onclick,primary=false)=>G({text,onclick,primary,disabled:planBusy});
   const rows=[Se("当前模式",p.enabled?"ChatGPT 套餐":"API Key")];
   if(p.signed){
+    rows.push(le("套餐联网搜索",Fo(p.search!==false,"套餐联网搜索",enabled=>planAction("search",{enabled}))));
+    rows.push(ke("开启后，新闻、热搜和明确要求联网的提问会调用 OpenAI 网页搜索。关闭后套餐不调用搜索。"));
     if(p.model)rows.push(Se("套餐模型",p.model));
     rows.push(Se("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){

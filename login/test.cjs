@@ -26,6 +26,7 @@ async function mock(r){
  assert.equal(r.url,api+'/responses');payload=JSON.parse(r.body);assert.equal(payload.stream,true);assert.equal(payload.store,false);
  if(fail==='rate')return {statusCode:429,body:'redact-me'};
  const output=[{type:'message',content:[{type:'output_text',text:'SIRI_OK'}]}];
+ if(payload.tools && fail!=='skip')output.unshift({type:'web_search_call',status:'completed'});
  return ok('data: '+JSON.stringify({type:'response.completed',response:{status:'completed',output}})+'\n\n')
 }
 function run(n,request){
@@ -47,7 +48,7 @@ async function start(renew=true){
  assert.equal(x.challenge,crypto.createHash('sha256').update(verifier).digest('hex'));
  return {state,code:'fake',client_id:'oaiapp_test'}
 }
-const ask=()=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':'Siri'},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:'hello'}}]})});
+const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':'Siri'},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:question}}]})});
 (async()=>{
  const page=await run('QXLogin',{path,headers});assert.match(page.body,/Continue with ChatGPT/);
  new vm.Script(page.body.split('<script>')[1].split('</script>')[0]);
@@ -59,6 +60,11 @@ const ask=()=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/ses
  assert.equal((await act('status')).enabled,false);
  assert.deepEqual((await act('models')).list,[['demo','Demo']]);assert.ok((await act('enable',{model:'demo'})).ok);
  let a=await ask();assert.match(a.body,/SIRI_OK/);assert.equal(payload.input[0].content[0].text,'hello');
+ assert(!payload.tools);
+ a=await ask('今天的热点新闻');assert.match(a.body,/SIRI_OK/);assert.equal(payload.tools[0].type,'web_search');assert.equal(payload.tool_choice,'required');
+ fail='skip';a=await ask('联网查热搜');assert.match(a.body,/未确认本次联网/);assert.doesNotMatch(a.body,/SIRI_OK/);fail='';
+ await ask('不要联网，解释新闻一词');assert(!payload.tools);
+ db['SiriLLM.QXLogin.v1.search']='false';await ask('新闻');assert(!payload.tools);
  const k='SiriLLM.QXLogin.v1.session';db[k]=JSON.stringify({...JSON.parse(db[k]),expires:0});
  await Promise.all([ask(),ask()]);assert.equal(refresh,1);assert.equal(JSON.parse(db[k]).refresh,'r1');
  fail='rate';a=await ask();assert.doesNotMatch(a.body,/redact-me/);assert.match(a.body,/用量/);
