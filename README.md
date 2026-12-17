@@ -1,8 +1,8 @@
 # Siri 大模型 · 小火箭与圈 X
 
-基于 [SirilLM/siri-llm 1.7.0](https://github.com/SirilLM/siri-llm/tree/23b18610cf9debde62db45addc9675fd23b4b366)，原作者 baby（Yu9191），由 gudandewo 独立存档。仅分发两种配置，保留上游共用脚本与原版设置页。脚本中的平台兼容分支随原文件保留。四个运行脚本与上述上游提交逐字节一致，两份配置只替换脚本和图标下载地址。无需访问原仓库即可安装和运行，使用模型仍需相应服务。
+基于 [SirilLM/siri-llm 1.7.0](https://github.com/SirilLM/siri-llm/tree/23b18610cf9debde62db45addc9675fd23b4b366)，原作者 baby（Yu9191），由 gudandewo 独立存档。小火箭保留原版脚本。圈 X 在原设置面板中增加可选的 ChatGPT 账号登录，默认仍可使用 API Key。无需访问原作者仓库。
 
-## 安装 1.7.0 原版功能版
+## 安装 1.7.0
 
 先停用旧版及其他匹配同一域名的重写，只开启一个客户端。使用自己的 MITM 证书，在 iOS 安装描述文件，并在「设置 → 通用 → 关于本机 → 证书信任设置」中信任该证书。开启 HTTPS 解密，仅对配置列出的三个主机生效，避免扩大范围。
 
@@ -17,7 +17,23 @@ https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.shadowrocket.
 
 https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.quanx.conf
 
-连接代理后进入 **iOS 设置 → 千问 → 反馈与申诉**。确认显示 Siri 大模型面板再输入密钥。选择服务商和模型，保存并用不含隐私的问题测试。首次先核实服务商侧用量。写作、视觉、绘图和搜索按需开启。若出现普通网页，请先检查证书、脚本下载和重写冲突。
+连接代理后进入 **iOS 设置 → 千问 → 反馈与申诉**。使用 API Key 时，确认显示 Siri 大模型面板再输入密钥。选择服务商和模型，保存并用不含隐私的问题测试。首次先核实服务商侧用量。写作、视觉、绘图和搜索按需开启。若出现普通网页，请先检查证书、脚本下载和重写冲突。
+
+## 圈 X 使用 ChatGPT 账号
+
+已用测试版的用户只需将重写引用换回上面的圈 X 地址并刷新。保留现有 SiriLogin 配置及本机服务，不要重复添加。原版 API Key 用户无需配置本机服务。
+
+1. 首次使用账号模式时，在圈 X 配置的 `[http_backend]` 下添加一行，保存并刷新。打开 HTTP Backend 开关，仅监听本机 `127.0.0.1:9999`。无需追加主机名，请勿解密 OpenAI 登录与 API 域名。
+
+```ini
+https://raw.githubusercontent.com/gudandewo/siri-llm/0dcc77b8f5f55048c81348816366488d9f8f5c6a/dist/QXLogin.js, tag=SiriLogin, path=^/siri-llm/
+```
+
+2. 从「设置 → 千问 → 反馈与申诉 → 概览 → ChatGPT 账号」点 Continue with ChatGPT。仅在 OpenAI 官方页面登录。授权回到本机页后获取模型、选择并启用。返回面板点「刷新」。若系统内置网页无法跳转，用 Safari 打开 http://127.0.0.1:9999/siri-llm/ 完成同一操作。
+3. 已登录时可在概览更换模型、切回 API Key 或退出。套餐模式下 Siri、写作和识图请求使用所选模型，失败时不会自动改用 API Key。原面板中的服务商测试仍使用密钥。用无隐私内容测试并核对账号用量。可用模型、额度及点数消耗以账号实际显示为准。
+4. 访问凭证存入圈 X 共享脚本存储，其他脚本可能读取。仅在信任全部脚本时使用。默认不保存续期凭证，到期后退出再授权。可在授权前选择按需续期。退出会清除本机访问和续期凭证，保留应用注册标识。如需完全断开，请同时在 ChatGPT 设置中撤销授权。
+
+登录、模型列表、启用及 Siri 返回已在测试版 iPhone 上体验。新增的概览入口通过模拟测试，未在 iPhone 上单独验证。源码及测试见 [login](login/)，完整 Git 历史下可用 `python3 login/build.py` 重建脚本。
 
 ## 更新和回退
 
@@ -36,7 +52,7 @@ https://raw.githubusercontent.com/gudandewo/siri-llm/main/Siri.LLM.quanx.conf
 
 ## 卸载
 
-先在原面板逐项清除密钥并保存，包括自定义服务商，清除统计。停用并删除模块或重写，清理本项目脚本缓存和对应持久化数据。删除订阅不保证删除密钥或历史。如有疑虑，在服务商处撤销密钥。若其他规则不再使用该证书，再关闭解密、取消信任并删除对应描述文件。
+圈 X 账号用户先退出 ChatGPT，再移除 SiriLogin 那一行。若没有其他本机服务，可关闭 HTTP Backend。然后在原面板逐项清除密钥并保存，包括自定义服务商，清除统计。停用并删除模块或重写，清理本项目脚本缓存和对应持久化数据。删除订阅不保证删除密钥或历史。如有疑虑，在服务商处撤销密钥。若其他规则不再使用该证书，再关闭解密、取消信任并删除对应描述文件。
 
 ## 许可与致谢
 
