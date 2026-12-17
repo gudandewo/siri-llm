@@ -212,22 +212,12 @@ async function action(op,b){
 }
 function summary(){
   const a=read('session');
-  return {search:read('search')!==false,enabled:!!read('enabled'),signed:!!a,known:!!read('registration'),model:a?.model,searchModel:a?.searchModel,expires:a?.expires,expired:!!a&&a.expires<=Date.now()+30000,renew:!!a?.refresh}
+  return {enabled:!!read('enabled'),signed:!!a,known:!!read('registration'),model:a?.model,expires:a?.expires,expired:!!a&&a.expires<=Date.now()+30000,renew:!!a?.refresh}
 }
 async function handle(b){
   // Code exchange is restricted to the existing loopback callback.
-  if(!['searchModel','search','status','models','enable','disable','start','logout'].includes(b.op))return {ok:false,error:'不支持的操作'};
+  if(!['status','models','enable','disable','start','logout'].includes(b.op))return {ok:false,error:'不支持的操作'};
   try{
-    if(b.op==='searchModel'){
-      const a=read('session');
-      check(a?.access && typeof b.model==='string' && (b.model===''||read('catalog')?.includes(b.model)),'请先刷新模型列表');
-      save('session',{...a,searchModel:b.model});
-      return {ok:true,plan:summary(),message:'已保存联网模型'}
-    }
-    if(b.op==='search'){
-      check(typeof b.enabled==='boolean');
-      save('search',b.enabled);return {ok:true,plan:summary(),message:b.enabled?'已开启套餐联网搜索':'已关闭套餐联网搜索'}
-    }
     const result=await action(b.op,b);
     return {ok:true,...result,plan:summary()}
   }catch(e){
@@ -273,20 +263,13 @@ function planCard(){
   const btn=(text,onclick,primary=false)=>G({text,onclick,primary,disabled:planBusy});
   const rows=[Se("当前模式",p.enabled?"ChatGPT 套餐":"API Key")];
   if(p.signed){
-    rows.push(le("套餐联网搜索",Fo(p.search!==false,"套餐联网搜索",enabled=>planAction("search",{enabled}))));
-    rows.push(ke("开启后，新闻、热搜和明确要求联网的提问会调用 OpenAI 网页搜索。关闭后套餐不调用搜索。"));
-    if(p.search)rows.push(Se("联网模型",p.searchModel||"跟随套餐模型"));
     if(p.model)rows.push(Se("套餐模型",p.model));
     rows.push(Se("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){
       if(planOptions.length){
         const pick=d("select",{"aria-label":"ChatGPT 模型",style:"width:100%;font:inherit;color:inherit;background:transparent;border:0"},...planOptions.map(([id,name])=>d("option",{value:id,selected:id===p.model},name)));
         rows.push(le(pick),Oe(btn("启用所选模型",()=>planAction("enable",{model:pick.value}),true)))
-        if(p.search){
-          const search=d("select",{"aria-label":"联网模型",style:"width:100%;font:inherit;color:inherit;background:transparent;border:0"},...[["","跟随套餐模型"],...planOptions].map(([id,name])=>d("option",{value:id,selected:id===(p.searchModel||"")},name)));
-          rows.push(ke("仅用于新闻、热搜和明确要求联网的文字提问。"),le(search),Oe(btn("保存联网模型",()=>planAction("searchModel",{model:search.value}))))
-        }
-      }else rows.push(Oe(btn(p.model?"更换套餐或联网模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
+      }else rows.push(Oe(btn(p.model?"更换套餐模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
       if(!p.enabled&&p.model&&!planOptions.length)rows.push(Oe(btn("启用 ChatGPT 套餐",()=>planAction("enable",{model:p.model}),true)))
     }
     if(p.enabled)rows.push(Oe(btn("切回 API Key 模式",()=>planAction("disable"))));
@@ -311,7 +294,7 @@ X-Title: Siri`,rows:3,oninput:S=>L(p("Headers"),S.target.value)}),Te({title:"\u9
 `:"",b=r&&Ka()?`\u8054\u7F51\u641C\u7D22\u6253\u5F00\u7740\uFF0C\u8FD9\u65F6\u4E0D\u80FD\u753B\u56FE\u3002
 `:"";return ze("\u7ED8\u56FE",p,r?b+m+`\u5BF9\u8BDD\u6A21\u578B\u9700\u8981\u652F\u6301\u5DE5\u5177\u8C03\u7528\uFF0C\u624D\u80FD\u81EA\u5DF1\u51B3\u5B9A\u8981\u4E0D\u8981\u753B\u56FE\u3002
 \u56FE\u7247\u8981\u5C0F\u4E8E 9 MB\u3002`:`\u9009\u4E00\u5BB6\uFF0C\u5C31\u80FD\u8BA9 Siri \u753B\u56FE\u3002
-\u753B\u56FE\u548C\u5BF9\u8BDD\u7528\u540C\u4E00\u5BB6\u7684\u5BC6\u94A5\u3002`)},za=()=>{let r=Be();return r.relay?v("RelayFormat")||"openai":r.custom?r.format||"openai":r.id==="claude"?"anthropic":"openai"},Bt=()=>{let r=Be(),c=za(),p=v(It(r))||r.model||"";if(r.id==="deepseek")return{hint:"\u53EA\u6709 deepseek-flash \u652F\u6301",exclusive:!0};if(c==="responses")return{hint:"\u4F7F\u7528 Responses \u539F\u751F web_search",exclusive:!1};if(c==="anthropic"){let m=/gemini/i.test(p);return{hint:m?"\u7ECF Claude \u63A5\u53E3\u89E6\u53D1 Google \u641C\u7D22":"\u4F7F\u7528 Claude \u539F\u751F web_search",exclusive:m}}return null},ji=()=>!!Bt()&&v("WebSearch")==="1",Ka=()=>!!Bt()?.exclusive&&v("WebSearch")==="1",Ha=()=>{if(s.plan?.enabled)return null;let r=Bt();if(!r)return null;let c=v("WebSearch")==="1";return d("section",{class:"card"},d("div",{class:"card-head"},se(d("h2",{},"\u8054\u7F51\u641C\u7D22"),d("p",{class:"hint"},r.hint)),Fo(c,"\u8054\u7F51\u641C\u7D22",p=>{L("WebSearch",p?"1":"0"),re()})),d("div",{class:"explain"},d("p",{class:"summary"},"\u56DE\u7B54\u524D\u5148\u4E0A\u7F51\u641C\u7D22\uFF0C\u56DE\u7B54\u91CC\u9644\u4E0A\u6765\u6E90\u5361\u7247\u3002"),d("p",{class:"state"+(c?" active":"")},r.exclusive?"\u6253\u5F00\uFF1A\u8FD9\u65F6 Siri \u4E0D\u80FD\u753B\u56FE\u3002":"\u6253\u5F00\uFF1A\u53EF\u4E0E\u753B\u56FE\u540C\u65F6\u4F7F\u7528\u3002"),d("p",{class:"state"+(c?"":" active")},"\u5173\u95ED\uFF1A\u53EA\u7528\u6A21\u578B\u81EA\u5DF1\u7684\u77E5\u8BC6\u56DE\u7B54\u3002")))},ja={SystemPrompt:{title:"Siri \u5BF9\u8BDD\u63D0\u793A\u8BCD",builtin:()=>v("ImageProvider")?s.builtin.draw:s.builtin.plain,notes:"\u6BCF\u6B21\u63D0\u95EE\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002"},ComposePrompt:{title:"\u5199\u4F5C\u5DE5\u5177\u63D0\u793A\u8BCD",builtin:()=>s.builtin.compose,notes:`\u7ED9\u5199\u4F5C\u5DE5\u5177\u91CC\u7684\u300C\u64B0\u5199\u300D\u7528\u3002
+\u753B\u56FE\u548C\u5BF9\u8BDD\u7528\u540C\u4E00\u5BB6\u7684\u5BC6\u94A5\u3002`)},za=()=>{let r=Be();return r.relay?v("RelayFormat")||"openai":r.custom?r.format||"openai":r.id==="claude"?"anthropic":"openai"},Bt=()=>{let r=Be(),c=za(),p=v(It(r))||r.model||"";if(r.id==="deepseek")return{hint:"\u53EA\u6709 deepseek-flash \u652F\u6301",exclusive:!0};if(c==="responses")return{hint:"\u4F7F\u7528 Responses \u539F\u751F web_search",exclusive:!1};if(c==="anthropic"){let m=/gemini/i.test(p);return{hint:m?"\u7ECF Claude \u63A5\u53E3\u89E6\u53D1 Google \u641C\u7D22":"\u4F7F\u7528 Claude \u539F\u751F web_search",exclusive:m}}return null},ji=()=>!!Bt()&&v("WebSearch")==="1",Ka=()=>!!Bt()?.exclusive&&v("WebSearch")==="1",Ha=()=>{let r=s.plan?.enabled?{hint:"使用 Responses 原生 web_search",exclusive:!1}:Bt();if(!r)return null;let c=v("WebSearch")==="1";return d("section",{class:"card"},d("div",{class:"card-head"},se(d("h2",{},"\u8054\u7F51\u641C\u7D22"),d("p",{class:"hint"},r.hint)),Fo(c,"\u8054\u7F51\u641C\u7D22",p=>{L("WebSearch",p?"1":"0"),re()})),d("div",{class:"explain"},d("p",{class:"summary"},"\u56DE\u7B54\u524D\u5148\u4E0A\u7F51\u641C\u7D22\uFF0C\u56DE\u7B54\u91CC\u9644\u4E0A\u6765\u6E90\u5361\u7247\u3002"),d("p",{class:"state"+(c?" active":"")},r.exclusive?"\u6253\u5F00\uFF1A\u8FD9\u65F6 Siri \u4E0D\u80FD\u753B\u56FE\u3002":"\u6253\u5F00\uFF1A\u53EF\u4E0E\u753B\u56FE\u540C\u65F6\u4F7F\u7528\u3002"),d("p",{class:"state"+(c?"":" active")},"\u5173\u95ED\uFF1A\u53EA\u7528\u6A21\u578B\u81EA\u5DF1\u7684\u77E5\u8BC6\u56DE\u7B54\u3002")))},ja={SystemPrompt:{title:"Siri \u5BF9\u8BDD\u63D0\u793A\u8BCD",builtin:()=>v("ImageProvider")?s.builtin.draw:s.builtin.plain,notes:"\u6BCF\u6B21\u63D0\u95EE\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002"},ComposePrompt:{title:"\u5199\u4F5C\u5DE5\u5177\u63D0\u793A\u8BCD",builtin:()=>s.builtin.compose,notes:`\u7ED9\u5199\u4F5C\u5DE5\u5177\u91CC\u7684\u300C\u64B0\u5199\u300D\u7528\u3002
 \u8F93\u51FA\u683C\u5F0F\u7684\u8981\u6C42\uFF08\u6B63\u6587\u52A0\u4E09\u6761\u4FEE\u6539\u5EFA\u8BAE\uFF09\u4F1A\u81EA\u52A8\u9644\u5728\u540E\u9762\uFF0C\u4E0D\u7528\u5199\u3002
 \u6BCF\u6B21\u8BF7\u6C42\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002`},VisionPrompt:{title:"\u89C6\u89C9\u667A\u80FD\u63D0\u793A\u8BCD",builtin:()=>s.builtin.vision,notes:`\u7ED9\u76F8\u673A\u8BC6\u56FE\u7528\uFF0C\u7167\u7247\u4F1A\u8FDE\u540C\u63D0\u793A\u8BCD\u4E00\u8D77\u4EA4\u7ED9\u6A21\u578B\u3002
 \u6BCF\u6B21\u8BF7\u6C42\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002`}},qa=r=>{let c=ja[r],p=c.builtin(),m=g.promptMode[r]||(v(r)?"custom":"builtin"),b=!!g.open[r],h=()=>{g.open[r]=!b,C("prompt:"+r)},y=d("div",{class:"card-head click",role:"button",tabindex:"0","aria-expanded":b?"true":"false",onclick:h,onkeydown:I=>{I.key!=="Enter"&&I.key!==" "||(I.preventDefault(),h())}},se(d("h2",{},c.title),d("p",{class:"hint"},m==="custom"?"\u81EA\u5B9A\u4E49 \xB7 "+Array.from(v(r)||p).length+" \u5B57":"\u4F7F\u7528\u5185\u7F6E")),ot(m==="custom"?"\u81EA\u5B9A\u4E49":"\u5185\u7F6E",m==="custom"?"accent":""),d("span",{class:"chev"},A("chevron",18))),U=b?[te([le(Pt([{value:"builtin",label:"\u5185\u7F6E"},{value:"custom",label:"\u81EA\u5B9A\u4E49"}],m,I=>{g.promptMode[r]=I,I==="builtin"&&L(r,""),C("prompt:"+r)})),Te(m==="custom"?{value:v(r)||p,rows:12,oninput:I=>L(r,I.target.value)}:{value:p,rows:9,readonly:!0})]),ke((m==="custom"?`\u4E0A\u9762\u662F\u5185\u7F6E\u63D0\u793A\u8BCD\uFF0C\u53EF\u4EE5\u76F4\u63A5\u5728\u5B83\u7684\u57FA\u7840\u4E0A\u6539\u3002

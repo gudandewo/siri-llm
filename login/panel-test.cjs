@@ -26,17 +26,21 @@ async function test(q){
  for(const fn of ['Se','te','le','oe','ke','Oe'])ctx[fn]=(...args)=>args;
  vm.runInNewContext(fs.readFileSync(__dirname+'/panel.js','utf8'),ctx);
  assert(JSON.stringify(ctx.planCard()).includes('获取可用模型'));
- assert(ctx.s.plan.search);
- await ctx.planAction('search',{enabled:false});assert(!(await invoke()).plan.search);
- await ctx.planAction('search',{enabled:true});assert((await invoke()).plan.search);
+ assert(!page.body.includes('套餐联网搜索')&&!page.body.includes('联网模型'));
+ assert(page.body.includes('L("WebSearch",p?"1":"0")'));
+ assert(!(await invoke('search',{enabled:true})).ok);
  await ctx.planAction('models');
  assert(JSON.stringify(ctx.planCard()).includes('Demo'));
  await ctx.planAction('enable',{model:'demo'});
  assert(ctx.s.plan.enabled);
+ for(const WebSearch of ['1','0']){
+   const saved=await run('/siri-llm/api/save','POST',{'x-siri-token':t,'Content-Type':'application/json'},JSON.stringify({set:{WebSearch}}));
+   assert(JSON.parse(saved.body).ok);
+   assert.equal((await invoke()).values.WebSearch,WebSearch);
+   assert((await invoke()).plan.enabled);
+ }
  assert.equal((await invoke()).plan.model,'demo');
  assert(!(await invoke('searchModel',{model:'unknown'})).ok);
- await ctx.planAction('searchModel',{model:'demo'});assert.equal(ctx.s.plan.searchModel,'demo');
- await ctx.planAction('searchModel',{model:''});assert.equal(ctx.s.plan.searchModel,'');
  await ctx.planAction('disable');
  assert(!ctx.s.plan.enabled);
  await ctx.planAction('logout');

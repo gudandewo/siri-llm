@@ -28,7 +28,7 @@ change('$a=()=>{if(!s.config.ok)', '$a=()=>{if(s.plan?.enabled)return s.plan.exp
 change('s.config.label?s.config.label+', 's.plan?.enabled?"ChatGPT · "+(s.plan.model||"请登录"):s.config.label?s.config.label+')
 change('if(!s||!s.status.balanceSupported)return','if(!s||s.plan?.enabled||!s.status.balanceSupported)return')
 change('fetch("api/"+r,{method:"POST"', 'fetch("api/"+r,{redirect:"error",mode:"same-origin",referrerPolicy:"no-referrer",method:"POST"')
-change('Ha=()=>{let r=Bt();','Ha=()=>{if(s.plan?.enabled)return null;let r=Bt();')
+change('Ha=()=>{let r=Bt();','Ha=()=>{let r=s.plan?.enabled?{hint:"使用 Responses 原生 web_search",exclusive:!1}:Bt();')
 w.write_text(s)
 patch('account','let t=$e(e),o=wt(t,t.ok?await ae(t):void 0);','let plan=globalThis.$prefs?.valueForKey("SiriLLM.QXLogin.v1.enabled")==="true",t=$e(e),o=plan?"ChatGPT · 套餐模式":wt(t,t.ok?await ae(t):void 0);')
 (root/'dist/QXLogin.js').write_text('(()=>{"use strict";\nconst PAGE='+json.dumps(read('page.html'),ensure_ascii=False)+';\n'+common+read('verify.js')+read('controller.js')+'\n})();\n')

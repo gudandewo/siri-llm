@@ -33,20 +33,13 @@ function planCard(){
   const btn=(text,onclick,primary=false)=>G({text,onclick,primary,disabled:planBusy});
   const rows=[Se("当前模式",p.enabled?"ChatGPT 套餐":"API Key")];
   if(p.signed){
-    rows.push(le("套餐联网搜索",Fo(p.search!==false,"套餐联网搜索",enabled=>planAction("search",{enabled}))));
-    rows.push(ke("开启后，新闻、热搜和明确要求联网的提问会调用 OpenAI 网页搜索。关闭后套餐不调用搜索。"));
-    if(p.search)rows.push(Se("联网模型",p.searchModel||"跟随套餐模型"));
     if(p.model)rows.push(Se("套餐模型",p.model));
     rows.push(Se("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){
       if(planOptions.length){
         const pick=d("select",{"aria-label":"ChatGPT 模型",style:"width:100%;font:inherit;color:inherit;background:transparent;border:0"},...planOptions.map(([id,name])=>d("option",{value:id,selected:id===p.model},name)));
         rows.push(le(pick),Oe(btn("启用所选模型",()=>planAction("enable",{model:pick.value}),true)))
-        if(p.search){
-          const search=d("select",{"aria-label":"联网模型",style:"width:100%;font:inherit;color:inherit;background:transparent;border:0"},...[["","跟随套餐模型"],...planOptions].map(([id,name])=>d("option",{value:id,selected:id===(p.searchModel||"")},name)));
-          rows.push(ke("仅用于新闻、热搜和明确要求联网的文字提问。"),le(search),Oe(btn("保存联网模型",()=>planAction("searchModel",{model:search.value}))))
-        }
-      }else rows.push(Oe(btn(p.model?"更换套餐或联网模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
+      }else rows.push(Oe(btn(p.model?"更换套餐模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
       if(!p.enabled&&p.model&&!planOptions.length)rows.push(Oe(btn("启用 ChatGPT 套餐",()=>planAction("enable",{model:p.model}),true)))
     }
     if(p.enabled)rows.push(Oe(btn("切回 API Key 模式",()=>planAction("disable"))));
