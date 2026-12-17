@@ -24,6 +24,7 @@ async function mock(r){
  assert.equal(r.headers.Authorization,'Bearer test'+refresh);
  if(r.url===api+'/models')return ok({models:[{visibility:'hidden',slug:'x'},{visibility:'list',slug:'demo',display_name:'Demo'}]});
  assert.equal(r.url,api+'/responses');payload=JSON.parse(r.body);assert.equal(payload.stream,true);assert.equal(payload.store,false);
+ if(fail==='compat'&&payload.reasoning)return {statusCode:400,body:JSON.stringify({error:{param:'reasoning.effort'}})};
  if(fail==='context'&&payload.tools[0].search_context_size)return {statusCode:400,body:JSON.stringify({error:{param:'tools[0].search_context_size'}})};
  if(fail==='timeout')throw {error:'The request timed out. redact-me'};
  if(fail==='dns')throw {code:-1003,message:'redact-me'};
@@ -64,9 +65,12 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  assert.equal((await act('status')).enabled,false);
  assert.deepEqual((await act('models')).list,[['demo','Demo']]);assert.ok((await act('enable',{model:'demo'})).ok);
  let a=await ask();assert.match(a.body,/SIRI_OK/);assert.equal(payload.input[0].content[0].text,'hello');
- assert(!payload.tools);
+ assert(!payload.tools);assert(!payload.reasoning);assert(!payload.max_tool_calls);
  a=await ask('今天的热点新闻');assert.match(a.body,/SIRI_OK/);assert.equal(payload.tools[0].type,'web_search');assert.equal(payload.tool_choice,'required');
  assert.equal(payload.tools[0].search_context_size,'low');
+ assert.equal(payload.reasoning.effort,'low');assert.equal(payload.max_tool_calls,1);
+ assert.equal(payload.model,'demo');assert.equal(payload.store,false);
+ fail='compat';a=await ask('今日新闻');assert.match(a.body,/SIRI_OK/);assert(!payload.reasoning);assert.equal(payload.tool_choice,'required');
  for(const [mode,msg] of [['timeout','联网请求超时'],['dns','联网请求域名解析失败'],['unsupported','联网搜索工具被拒绝']]){
    fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);
  }

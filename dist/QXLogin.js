@@ -34,6 +34,12 @@ async function call(url,fields={},bearer='',json=false){
     const status=Number(r.statusCode);
     if(json&&fields.tools&&[400,403,422].includes(status)){
       const param=String((()=>{try{return JSON.parse(r.body).error.param}catch{return ''}})());
+      // Only retry an explicit parameter rejection. Never resubmit a timeout.
+      if(status===400 && ((/^reasoning(?:\.|$)/.test(param)&&fields.reasoning) ||
+          (param==='max_tool_calls'&&fields.max_tool_calls))){
+        const {reasoning,max_tool_calls,...compatible}=fields;
+        return call(url,compatible,bearer,json)
+      }
       if(status===400&&param.endsWith('search_context_size')&&fields.tools[0]?.search_context_size){
         const tools=fields.tools.map(({search_context_size,...rest})=>rest);
         return call(url,{...fields,tools},bearer,json)
