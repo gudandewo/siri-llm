@@ -1,3 +1,4 @@
+// Modified by gudandewo for optional QX ChatGPT login. See LICENSE and NOTICE.
 "use strict";(()=>{var O=(e,t,o=Date.now())=>Math.floor((e+t*1e3-o)/1e3);var Ve=["\u4F60\u662F\u5199\u4F5C\u52A9\u624B\uFF0C\u5E2E\u7528\u6237\u5199\u6587\u5B57\u3001\u6539\u6587\u5B57\u3002\u7528\u6237\u4F1A\u8BF4\u60F3\u5199\u4EC0\u4E48\uFF0C\u6216\u8005\u7ED9\u51FA\u4E00\u6BB5\u6587\u5B57\u5E76\u8BF4\u660E\u600E\u4E48\u6539\u3002","\u76F4\u63A5\u7ED9\u51FA\u5B8C\u6574\u7684\u6210\u54C1\uFF0C\u4E0D\u8981\u5BD2\u6684\uFF0C\u4E0D\u8981\u89E3\u91CA\u4F60\u505A\u4E86\u4EC0\u4E48\uFF0C\u4E0D\u8981\u5728\u524D\u540E\u52A0\u8BF4\u660E\u3002","\u7528\u6237\u7528\u4EC0\u4E48\u8BED\u8A00\u63D0\u8981\u6C42\uFF0C\u5C31\u7528\u4EC0\u4E48\u8BED\u8A00\u5199\uFF1B\u7528\u6237\u6307\u5B9A\u4E86\u8BED\u8A00\u7684\u9664\u5916\u3002","\u4FE1\u606F\u4E0D\u591F\u65F6\u6309\u5E38\u7406\u8865\u5168\uFF1B\u786E\u5B9E\u8981\u7528\u6237\u81EA\u5DF1\u586B\u7684\u5730\u65B9\uFF0C\u7528\u3010\u3011\u6807\u51FA\u6765\uFF0C\u4E0D\u8981\u53CD\u95EE\u3002","\u7528\u6237\u8981\u6C42\u4FEE\u6539\u4E4B\u524D\u5199\u7684\u5185\u5BB9\u65F6\uFF0C\u8F93\u51FA\u4FEE\u6539\u540E\u7684\u5B8C\u6574\u5168\u6587\uFF0C\u4E0D\u8981\u53EA\u7ED9\u6539\u52A8\u7684\u90E8\u5206\u3002","\u9700\u8981\u5199\u65E5\u671F\u3001\u661F\u671F\u65F6\uFF0C\u4EE5\u7CFB\u7EDF\u63D0\u793A\u6700\u540E\u7ED9\u51FA\u7684\u300C\u5F53\u524D\u65F6\u95F4\u300D\u4E3A\u51C6\u3002","\u7528\u7EAF\u6587\u672C\u5199\uFF0C\u4E0D\u8981\u4F7F\u7528 Markdown \u7684\u6807\u9898\u548C\u52A0\u7C97\uFF0C\u9700\u8981\u5217\u8868\u65F6\u7528\u6570\u5B57\u6216\u77ED\u6A2A\u7EBF\u5F00\u5934\uFF0C\u9664\u975E\u7528\u6237\u660E\u786E\u8981\u6C42\uFF1B\u4E0D\u8981\u4F7F\u7528 emoji\u3002"].join(`
 `),vo=["\u56DE\u7B54\u7684\u683C\u5F0F\uFF1A\u5148\u5199\u6B63\u6587\uFF1B\u6B63\u6587\u5199\u5B8C\u540E\uFF0C\u53E6\u8D77\u4E00\u884C\u53EA\u5199 @@@\uFF0C\u518D\u5199 3 \u884C\uFF0C\u6BCF\u884C\u4E00\u6761\u540E\u7EED\u4FEE\u6539\u5EFA\u8BAE\u3002","\u4FEE\u6539\u5EFA\u8BAE\u662F\u7528\u6237\u53EF\u80FD\u60F3\u63A5\u7740\u63D0\u7684\u8981\u6C42\uFF0C\u6BD4\u5982\u300C\u6539\u6210\u66F4\u7B80\u77ED\u7684\u7248\u672C\u300D\u300C\u6362\u6210\u66F4\u6B63\u5F0F\u7684\u8BED\u6C14\u300D\u300C\u6539\u6210\u8981\u70B9\u5217\u8868\u300D\u3002\u6BCF\u6761\u4E0D\u8D85\u8FC7 15 \u4E2A\u5B57\uFF0C\u4E0D\u8981\u7F16\u53F7\uFF0C\u548C\u6B63\u6587\u7528\u540C\u4E00\u79CD\u8BED\u8A00\u3002","\u9664\u4E86\u6B63\u6587\u3001@@@ \u548C\u8FD9 3 \u884C\u5EFA\u8BAE\uFF0C\u4E0D\u8981\u5199\u522B\u7684\u5185\u5BB9\u3002"].join(`
 `),Ye=e=>`${e}
@@ -25,4 +26,227 @@ data: ${JSON.stringify({[e]:t,type:e})}
 
 `,mr=e=>JSON.stringify(e).slice(1,-1),Ge=()=>`${_(8)}-${_(4)}-4${_(3)}-${(8+Math.floor(Math.random()*4)).toString(16)}${_(3)}-${_(12)}`,W=(e,t=[])=>({text:{annotations:t,value:e},type:"text"}),ue=e=>({type:"message",message:{role:"assistant",content:e}}),je=(e=Ge)=>`sess_${e()}`;function mo({continueUrl:e,now:t,uuid:o,session:n}){let r=n?.id??je(o),i=`resp_${o().replaceAll("-","")}`,s=`choice_${o()}`,a=t(),c=()=>h(f.sessionCreated,{expires_at:a+600,expires_after:{seconds:600,anchor:"last_active_at"},last_active_at:a,created_at:a,id:r,object:"session"});return{opening:()=>(n?.resumed?"":c())+h(f.responseCreated,{notices:[],session_id:r,created_at:a,model:no,id:i,choices:[],object:"session.response"})+h(f.choiceAdded,{index:0,choice:{output:[],id:s,continue_url:e,status:"incomplete"}}),closing:(l,p)=>{let u={output:l,moderation:[],id:s,continue_url:e,status:"completed"};return h(f.choiceCompleted,{index:0,choice:u})+h(f.choiceDone,{index:0,choice:u})+h(f.responseDone,{notices:[],session_id:r,created_at:t(),model:p,id:i,choices:[u],object:"session.response"})}}}function fo({continueUrl:e,summary:t,contentKey:o="content",rest:n,model:r=no,session:i,annotations:s=[],now:a=()=>Math.floor(Date.now()/1e3),uuid:c=Ge}){let l=mo({continueUrl:e,now:a,uuid:c,session:i}),p=`{${JSON.stringify(o)}:"`,u=n??`, "suggestions":["", "", ""], "summary": ${JSON.stringify(t)}`,m=Array.isArray(s)?s:[],d="",b=!1,x=$=>(d+=$,h(f.delta,{item_index:0,choice_index:0,content_index:0,delta:$}));return{start:()=>l.opening()+h(f.itemAdded,{choice_index:0,item:ue([]),index:0})+h(f.contentAdded,{item_index:0,choice_index:0,index:0,content:W("")}),delta($){let E=b?"":p;return b=!0,x(E+mr($))},finish(){let $=`${b?"":p}"${u}}`;b=!0;let E=x($),Oo=m.map((To,Ro)=>h(f.annotationAdded,{annotation:To,item_index:0,choice_index:0,content_index:0,index:Ro})).join(""),We=W(d,m),Je=ue([We]);return E+h(f.valueDone,{item_index:0,choice_index:0,content_index:0,value:d})+Oo+h(f.contentDone,{item_index:0,choice_index:0,index:0,content:We})+h(f.itemDone,{choice_index:0,item:Je,index:0})+l.closing([Je],r)}}}function He({text:e,continueUrl:t,summary:o,model:n,session:r,annotations:i,chunkSize:s=40}){let a=fo({continueUrl:t,summary:o,model:n,session:r,annotations:i});return a.start()+uo(e,s).map(c=>a.delta(c)).join("")+a.finish()}function ho({text:e,refinements:t,continueUrl:o,contentKey:n="body",session:r,chunkSize:i=40}){let s=`, "refinements":[${t.map(c=>JSON.stringify(c)).join(", ")}]`,a=fo({continueUrl:o,contentKey:n,rest:s,session:r});return a.start()+uo(e,i).map(c=>a.delta(c)).join("")+a.finish()}function go({url:e,width:t,height:o,prompt:n,caption:r,summary:i,continueUrl:s,session:a,now:c=()=>Math.floor(Date.now()/1e3),uuid:l=Ge}){let p=mo({continueUrl:s,now:c,uuid:l,session:a}),u=($,E)=>({type:"image_generator_call",image_generator_call:{...E,status:$}}),m=u("completed",{tool_name:"image_generator",images:[{url:e}],prompt:n}),d={type:"image_generator_image",image_generator_image:{width:t,prompt:n,url:e,height:o}},b=JSON.stringify({content:r,suggestions:["","",""],summary:i}),x=ue([d,W(b)]);return p.opening()+h(f.itemAdded,{choice_index:0,item:u("completed",{images:[],prompt:""}),index:0})+h(f.imageInProgress,{item_index:0,choice_index:0,item:u("in_progress",{images:[],prompt:""})})+h(f.imagePrompt,{item_index:0,choice_index:0,prompt:n})+h(f.imageGenerating,{item_index:0,choice_index:0,item:u("generating",{images:[],prompt:n})})+h(f.imageAdded,{item_index:0,image:{url:e},choice_index:0,index:0})+h(f.imageCompleted,{item_index:0,choice_index:0,item:m})+h(f.itemDone,{choice_index:0,item:m,index:0})+h(f.itemAdded,{choice_index:0,item:ue([]),index:1})+h(f.contentAdded,{item_index:1,choice_index:0,index:0,content:d})+h(f.contentDone,{item_index:1,choice_index:0,index:0,content:d})+h(f.contentAdded,{item_index:1,choice_index:0,index:1,content:W("")})+h(f.delta,{item_index:1,choice_index:0,content_index:1,delta:b})+h(f.valueDone,{item_index:1,choice_index:0,content_index:1,value:b})+h(f.contentDone,{item_index:1,choice_index:0,index:1,content:W(b)})+h(f.itemDone,{choice_index:0,item:x,index:1})+p.closing([m,x],ir)}var bo="SiriLLMSessions",So=3600*1e3,dr=6,fr=24,hr=24e3,gr=24e5;function wo(){let e=A.getItem(bo,{});return e&&typeof e=="object"&&!Array.isArray(e)?e:{}}var yr=e=>e.reduce((t,o)=>t+o.parts.reduce((n,r)=>n+(r.text?.length??0),0),0);function xr(e){let t=e.slice(-fr);for(;t.length&&(t[0].role!=="user"||yr(t)>hr);)t=t.slice(1);return t}function yo(e,t){let o=r=>r.type!=="image"?r:r.data.length>t?{type:"text",text:me}:(t-=r.data.length,r),n=r=>r.reduceRight((i,s)=>[{...s,parts:s.parts.map(o)},...i],[]);return e.reduceRight((r,[i,s])=>[[i,{...s,messages:n(s.messages)}],...r],[])}function xo(e){if(A.setItem(bo,Object.fromEntries(e))===!1)throw new Error("\u5199\u5165\u672C\u5730\u5B58\u50A8\u5931\u8D25")}function ko(e,t=Date.now()){let o=wo()[e];return Array.isArray(o?.messages)&&t-o.t<So?o.messages:[]}function Ao(e,t,o=Date.now()){try{let n=xr(t),r=Object.entries(wo()).filter(([s,a])=>s!==e&&o-a?.t<So&&Array.isArray(a.messages));n.length&&r.push([e,{t:o,messages:n}]);let i=r.slice(-dr);try{xo(yo(i,gr))}catch{xo(yo(i,0))}return!0}catch(n){return w.warn(`\u6CA1\u80FD\u5B58\u4E0B\u8FD9\u6BB5\u5BF9\u8BDD\uFF0C\u8FFD\u95EE\u65F6\u6A21\u578B\u4F1A\u770B\u4E0D\u5230\u524D\u6587\uFF1A${n?.message??n}`),!1}}var br="SiriLLMSettings";function Sr(){let e=A.getItem(br,{});return!e||typeof e!="object"||Array.isArray(e)?{}:Object.fromEntries(Object.entries(e).filter(([,t])=>typeof t=="string"))}var $o=()=>({...ht(globalThis.$argument),...Sr()});var wr={"Content-Type":"text/event-stream; charset=utf-8","Cache-Control":"no-cache"},kr="https://m.qianwen.com/",ze=5,C=e=>e?.message??String(e),J=(...e)=>e.filter(Boolean).join(`
 `),P=(e,t,o="")=>({ok:!1,kind:"text",text:J("\u8BF7\u6C42\u5931\u8D25",`\u670D\u52A1\u5546\uFF1A${e.label} \xB7 ${e.model}`,`\u539F\u56E0\uFF1A${t}`,o),error:t}),Ke=e=>Ft(e)?"\u63D0\u793A\uFF1A\u8FD9\u4E2A\u6A21\u578B\u53EF\u80FD\u4E0D\u80FD\u8BC6\u56FE\uFF0C\u8BF7\u6362\u4E00\u4E2A\u80FD\u8BC6\u56FE\u7684\u6A21\u578B\u3002":"",Ar={chat:"\u5BF9\u8BDD",compose:"\u521B\u4F5C",vision:"\u89C6\u89C9"},$r=e=>e instanceof SyntaxError?"\u6570\u636E\u683C\u5F0F\u6709\u8BEF":C(e).slice(0,80),Eo=(e,t)=>oo("Siri \u5927\u6A21\u578B",e,t);function Er(e,t){try{let o=typeof e=="string"?JSON.parse(e):e;w.debug("Siri \u8BF7\u6C42\u7ED3\u6784\uFF1A",JSON.stringify(pe(o)));let n={...io(o),feature:St(M(t,"user-agent"),o)},r=co(o,{clean:n.feature==="chat"});return r.length?{messages:r,...n}:null}catch{return null}}async function qe(e,t,{tools:o,serverTools:n,system:r},i){let s=[{tools:o,serverTools:n}];o&&n&&s.push({tools:o}),(o||n)&&s.push({});for(let[a,c]of s.entries())try{return await Me(e,t,{...c,...r!==void 0&&{system:r},timeout:i()})}catch(l){if(a===s.length-1||!Ut(l)||i()<ze)throw l;w.warn(s[a+1].tools?"\u4E0A\u6E38\u4E0D\u63A5\u53D7\u8054\u7F51\u641C\u7D22\u5DE5\u5177\uFF0C\u8FD9\u6B21\u4E0D\u8054\u7F51\uFF08\u753B\u56FE\u7167\u5E38\uFF09":"\u6A21\u578B\u6216\u4E2D\u8F6C\u4E0D\u652F\u6301\u5DE5\u5177\u8C03\u7528\uFF0C\u6539\u7528\u666E\u901A\u5BF9\u8BDD\uFF08\u4E0D\u80FD\u753B\u56FE\uFF0C\u4E5F\u4E0D\u80FD\u8054\u7F51\u641C\u7D22\uFF09")}}async function Ir(e,t,o,n,r){let i=String(o.arguments?.prompt??"").trim()||Be(t),s=String(o.arguments?.caption??"").trim()||n.trim()||i,a=m=>({ok:!1,kind:"image",text:J("\u753B\u56FE\u5931\u8D25",`\u7ED8\u56FE\uFF1A${e.image.label} \xB7 ${e.image.model}`,`\u539F\u56E0\uFF1A${m}`),error:m});if(!i)return a("\u6A21\u578B\u6CA1\u6709\u7ED9\u51FA\u753B\u56FE\u7684\u63CF\u8FF0\u3002");if(r()<ze)return a(`\u7B49\u5F85\u65F6\u95F4\u4E0D\u591F\u4E86\uFF0C\u8BF7\u5728${Ne}\u91CC\u628A Timeout \u8C03\u5927\u4E00\u4E9B\u3002`);let c=!!t.at(-1)?.parts.some(m=>m.type==="image"),l=!!(t.at(-2)?.role==="assistant"&&t.at(-2)?.parts.some(m=>m.type==="image_ref")),u=o.arguments?.use_input_images===!0||o.arguments?.use_input_images!==!1&&(c||l)&&Zt(e.image)?Qt(t):[];u.length&&w.info(`\u6539\u56FE\uFF1A\u9644\u5E26\u539F\u56FE ${u.length} \u5F20`);try{let m=eo(e.image,i,{timeout:r(),policy:e.policy,images:u});u=null;let d=await m;return{ok:!0,kind:"image",text:s,image:{...to(d),prompt:i}}}catch(m){return a(C(m))}}async function _r(e,t,o){let n=e.vision?t:de(t);try{let r=await Me(e,n,{system:Ye(e.composePrompt),timeout:O(o,e.timeout)}),{body:i,refinements:s}=Qe(r.text);return i?{ok:!0,kind:"text",text:i,refinements:s}:{...P(e,"\u6A21\u578B\u6CA1\u6709\u8FD4\u56DE\u5185\u5BB9\u3002"),refinements:X}}catch(r){return{...P(e,C(r)),refinements:X}}}async function Or(e,t,o){if(!e.vision)return{ok:!1,kind:"text",text:it(e),error:"\u5F53\u524D\u6A21\u578B\u4E0D\u652F\u6301\u8BC6\u56FE"};let n=()=>O(o,e.timeout);try{let r=await qe(e,t,{serverTools:e.serverTools,system:e.visionPrompt},n),i=r.text.trim();return i?{ok:!0,kind:"text",text:i,...r.annotations&&{annotations:r.annotations}}:P(e,"\u6A21\u578B\u6CA1\u6709\u8FD4\u56DE\u5185\u5BB9\u3002")}catch(r){return P(e,C(r),Ke(r))}}var Io={name:"search_web",description:"\u4E0A\u7F51\u641C\u7D22\u6700\u65B0\u6216\u5B9E\u65F6\u4FE1\u606F\u3002\u5F53\u7528\u6237\u8BE2\u95EE\u65B0\u95FB\u3001\u5929\u6C14\u3001\u65E5\u671F\u4E8B\u4EF6\u3001\u4EF7\u683C\u3001\u6C47\u7387\u3001\u8D5B\u4E8B\u3001\u8FD1\u671F\u52A8\u6001\uFF0C\u6216\u4EFB\u4F55\u8D85\u51FA\u4F60\u77E5\u8BC6\u8303\u56F4\u3001\u9700\u8981\u8054\u7F51\u6838\u5B9E\u7684\u5B9E\u65F6\u4E8B\u5B9E\u65F6\u8C03\u7528\uFF0C\u4E0D\u8981\u9760\u731C\u6D4B\u56DE\u7B54\u3002",parameters:{type:"object",properties:{query:{type:"string",description:"\u7528\u4E8E\u8054\u7F51\u641C\u7D22\u7684\u5173\u952E\u8BCD"}},required:["query"]}},Tr="\u7528\u6237\u8BE2\u95EE\u6700\u65B0\u65B0\u95FB\u3001\u5929\u6C14\u3001\u4EF7\u683C\u3001\u6C47\u7387\u3001\u8D5B\u4E8B\u7B49\u5B9E\u65F6\u4FE1\u606F\u6216\u4E0D\u786E\u5B9A\u7684\u4E8B\u5B9E\u65F6\uFF0C\u8C03\u7528 search_web \u5DE5\u5177\u4E0A\u7F51\u641C\u7D22\u3002";async function Rr(e,t,o){let n=()=>O(o,e.timeout),r=e.vision?t:de(t),i=x=>P(e,x),s=e.image?.ok===!0,a=!!(e.toolsExclusive&&s&&e.serverTools),c=e.system===Q(!0),l=s?a?[le,Io]:[le]:void 0,p=a?void 0:e.serverTools,u=a&&c?`${e.system}
-${Tr}`:void 0,m;try{m=await qe(e,r,{tools:l,serverTools:p,system:u},n)}catch(x){return P(e,C(x),Ke(x))}let d=m.toolCalls.find(x=>x.name===le.name);if(d)return Ir(e,t,d,m.text,n);if(a&&m.toolCalls.some(x=>x.name===Io.name)){if(n()<ze)return m.text.trim()?{ok:!0,kind:"text",text:m.text.trim()}:i(`\u7B49\u5F85\u65F6\u95F4\u4E0D\u591F\u4E86\uFF0C\u8BF7\u5728${Ne}\u91CC\u628A Timeout \u8C03\u5927\u4E00\u4E9B\u3002`);w.info("\u8054\u7F51\u610F\u56FE\uFF1A\u672C\u6B21\u6539\u7528\u670D\u52A1\u7AEF\u8054\u7F51\u641C\u7D22");try{m=await qe(e,r,{serverTools:e.serverTools,system:c?Q(!1):void 0},n)}catch(x){return P(e,C(x),Ke(x))}}let b=m.text.trim();return b?{ok:!0,kind:"text",text:b,...m.annotations&&{annotations:m.annotations}}:i("\u6A21\u578B\u6CA1\u6709\u8FD4\u56DE\u5185\u5BB9\u3002")}function vr(e,t){let o=lo(e);if(!o)return{session:{id:je(),resumed:!1},messages:t};let n=t.some(i=>i.role==="assistant")?[]:ko(o),r=n.flatMap(i=>i.parts).filter(i=>i.type==="image").length;return n.length?w.info(`\u8FFD\u95EE\uFF1A\u5E26\u4E0A\u524D\u6587 ${n.length} \u6761\uFF0C\u7167\u7247 ${r} \u5F20`):w.warn("\u8FFD\u95EE\uFF1A\u6CA1\u627E\u5230\u8FD9\u6BB5\u5BF9\u8BDD\u7684\u524D\u6587\uFF08\u5DF2\u8FC7\u671F\u6216\u6CA1\u5B58\u4E0B\u6765\uFF09\uFF0C\u53EA\u6309\u8FD9\u4E00\u53E5\u56DE\u7B54"),{session:{id:o,resumed:!0},messages:[...n,...t]}}function Pr({mode:e,feature:t,contentKey:o,outcome:n,messages:r,continueUrl:i,session:s}){if(e==="compose")return ho({text:n.text,refinements:n.refinements??X,contentKey:o,continueUrl:i,session:s});if(t==="vision")return He({text:n.text,continueUrl:i,summary:st(n.text),model:ro,session:s,annotations:n.annotations});let a=po(r);return n.ok&&n.kind==="image"?go({...n.image,caption:n.text,summary:a,continueUrl:i,session:s}):He({text:n.text,continueUrl:i,summary:a,session:s,annotations:n.annotations})}async function _o(){let e=!1,t=o=>{e||(e=!0,Ct(o))};try{let o=$o();Pt(o.LogLevel);let n=Er(globalThis.$request?.body,globalThis.$request?.headers);if(!n)return w.warn("\u8BF7\u6C42\u4F53\u4E0D\u662F\u9884\u671F\u7684 Siri \u683C\u5F0F\uFF0C\u5DF2\u539F\u6837\u653E\u884C"),Eo("\u8BF7\u6C42\u683C\u5F0F\u770B\u4E0D\u61C2\uFF0C\u5DF2\u4EA4\u7ED9\u5343\u95EE",J("\u8FD9\u6761\u8BF7\u6C42\u4E0D\u662F\u9884\u671F\u7684 Siri \u5BF9\u8BDD\uFF0C\u6CA1\u6709\u7528\u4F60\u7684\u6A21\u578B\u3002","\u628A\u65E5\u5FD7\u7B49\u7EA7\u8C03\u5230 DEBUG \u518D\u95EE\u4E00\u6B21\uFF0C\u65E5\u5FD7\u91CC\u4F1A\u6709\u8BF7\u6C42\u7684\u7ED3\u6784\u3002")),t({});let{mode:r,contentKey:i,feature:s}=n;if(!wt(o,s))return w.info(`${bt[s]}\u5DF2\u5728\u8BBE\u7F6E\u91CC\u5173\u95ED\uFF0C\u539F\u6837\u653E\u884C`),zt(s),t({});let{session:a,messages:c}=vr(globalThis.$request?.url,n.messages),l=xt(o),p=Date.now(),u=l.ok?await(r==="compose"?_r:s==="vision"?Or:Rr)(l,c,p):{ok:!1,kind:"text",text:J("\u8FD8\u6CA1\u914D\u7F6E\u597D",`\u539F\u56E0\uFF1A${l.error}`,`\u5904\u7406\uFF1A${jt}`),error:l.error},m=Date.now()-p;if(qt({ok:u.ok,kind:u.kind,feature:s,provider:l.provider,label:l.label,model:l.model,ms:m,chars:u.text.length,error:u.error}),w.info(`${u.kind==="image"?"\u7ED8\u56FE":Ar[s]} ${l.label??"-"} ${l.model??"-"} ${u.ok?"\u6210\u529F":`\u5931\u8D25\uFF1A${u.error}`} \xB7 ${m} \u6BEB\u79D2 \xB7 ${u.text.length} \u5B57`),u.ok){let x=l.vision?c:de(c,me),$=[{type:"text",text:u.text}];u.kind==="image"&&u.image?.id&&$.push({type:"image_ref",id:u.image.id,mime:u.image.mime}),Ao(a.id,[...x,{role:"assistant",parts:$}])}let d=l.site||kr,b=Pr({mode:r,feature:s,contentKey:i,outcome:u,messages:c,continueUrl:d,session:a});t({response:{status:200,headers:wr,body:b}})}catch(o){w.error(C(o)),e||Eo("\u811A\u672C\u51FA\u9519\uFF0C\u8BF7\u6C42\u5DF2\u4EA4\u7ED9\u5343\u95EE",J(`\u539F\u56E0\uFF1A${$r(o)}`,`\u8BE6\u7EC6\u60C5\u51B5\u770B ${F} \u7684\u65E5\u5FD7\u3002`)),t({})}}_o();})();
+${Tr}`:void 0,m;try{m=await qe(e,r,{tools:l,serverTools:p,system:u},n)}catch(x){return P(e,C(x),Ke(x))}let d=m.toolCalls.find(x=>x.name===le.name);if(d)return Ir(e,t,d,m.text,n);if(a&&m.toolCalls.some(x=>x.name===Io.name)){if(n()<ze)return m.text.trim()?{ok:!0,kind:"text",text:m.text.trim()}:i(`\u7B49\u5F85\u65F6\u95F4\u4E0D\u591F\u4E86\uFF0C\u8BF7\u5728${Ne}\u91CC\u628A Timeout \u8C03\u5927\u4E00\u4E9B\u3002`);w.info("\u8054\u7F51\u610F\u56FE\uFF1A\u672C\u6B21\u6539\u7528\u670D\u52A1\u7AEF\u8054\u7F51\u641C\u7D22");try{m=await qe(e,r,{serverTools:e.serverTools,system:c?Q(!1):void 0},n)}catch(x){return P(e,C(x),Ke(x))}}let b=m.text.trim();return b?{ok:!0,kind:"text",text:b,...m.annotations&&{annotations:m.annotations}}:i("\u6A21\u578B\u6CA1\u6709\u8FD4\u56DE\u5185\u5BB9\u3002")}function vr(e,t){let o=lo(e);if(!o)return{session:{id:je(),resumed:!1},messages:t};let n=t.some(i=>i.role==="assistant")?[]:ko(o),r=n.flatMap(i=>i.parts).filter(i=>i.type==="image").length;return n.length?w.info(`\u8FFD\u95EE\uFF1A\u5E26\u4E0A\u524D\u6587 ${n.length} \u6761\uFF0C\u7167\u7247 ${r} \u5F20`):w.warn("\u8FFD\u95EE\uFF1A\u6CA1\u627E\u5230\u8FD9\u6BB5\u5BF9\u8BDD\u7684\u524D\u6587\uFF08\u5DF2\u8FC7\u671F\u6216\u6CA1\u5B58\u4E0B\u6765\uFF09\uFF0C\u53EA\u6309\u8FD9\u4E00\u53E5\u56DE\u7B54"),{session:{id:o,resumed:!0},messages:[...n,...t]}}function Pr({mode:e,feature:t,contentKey:o,outcome:n,messages:r,continueUrl:i,session:s}){if(e==="compose")return ho({text:n.text,refinements:n.refinements??X,contentKey:o,continueUrl:i,session:s});if(t==="vision")return He({text:n.text,continueUrl:i,summary:st(n.text),model:ro,session:s,annotations:n.annotations});let a=po(r);return n.ok&&n.kind==="image"?go({...n.image,caption:n.text,summary:a,continueUrl:i,session:s}):He({text:n.text,continueUrl:i,summary:a,session:s,annotations:n.annotations})}async function _o(){let e=!1,t=o=>{e||(e=!0,Ct(o))};try{let o=$o();Pt(o.LogLevel);let n=Er(globalThis.$request?.body,globalThis.$request?.headers);if(!n)return w.warn("\u8BF7\u6C42\u4F53\u4E0D\u662F\u9884\u671F\u7684 Siri \u683C\u5F0F\uFF0C\u5DF2\u539F\u6837\u653E\u884C"),Eo("\u8BF7\u6C42\u683C\u5F0F\u770B\u4E0D\u61C2\uFF0C\u5DF2\u4EA4\u7ED9\u5343\u95EE",J("\u8FD9\u6761\u8BF7\u6C42\u4E0D\u662F\u9884\u671F\u7684 Siri \u5BF9\u8BDD\uFF0C\u6CA1\u6709\u7528\u4F60\u7684\u6A21\u578B\u3002","\u628A\u65E5\u5FD7\u7B49\u7EA7\u8C03\u5230 DEBUG \u518D\u95EE\u4E00\u6B21\uFF0C\u65E5\u5FD7\u91CC\u4F1A\u6709\u8BF7\u6C42\u7684\u7ED3\u6784\u3002")),t({});let{mode:r,contentKey:i,feature:s}=n;if(!wt(o,s))return w.info(`${bt[s]}\u5DF2\u5728\u8BBE\u7F6E\u91CC\u5173\u95ED\uFF0C\u539F\u6837\u653E\u884C`),zt(s),t({});let{session:a,messages:c}=vr(globalThis.$request?.url,n.messages),l=xt(o),p=Date.now(),u=l.ok?await(r==="compose"?_r:s==="vision"?Or:Rr)(l,c,p):{ok:!1,kind:"text",text:J("\u8FD8\u6CA1\u914D\u7F6E\u597D",`\u539F\u56E0\uFF1A${l.error}`,`\u5904\u7406\uFF1A${jt}`),error:l.error},m=Date.now()-p;if(qt({ok:u.ok,kind:u.kind,feature:s,provider:l.provider,label:l.label,model:l.model,ms:m,chars:u.text.length,error:u.error}),w.info(`${u.kind==="image"?"\u7ED8\u56FE":Ar[s]} ${l.label??"-"} ${l.model??"-"} ${u.ok?"\u6210\u529F":`\u5931\u8D25\uFF1A${u.error}`} \xB7 ${m} \u6BEB\u79D2 \xB7 ${u.text.length} \u5B57`),u.ok){let x=l.vision?c:de(c,me),$=[{type:"text",text:u.text}];u.kind==="image"&&u.image?.id&&$.push({type:"image_ref",id:u.image.id,mime:u.image.mime}),Ao(a.id,[...x,{role:"assistant",parts:$}])}let d=l.site||kr,b=Pr({mode:r,feature:s,contentKey:i,outcome:u,messages:c,continueUrl:d,session:a});t({response:{status:200,headers:wr,body:b}})}catch(o){w.error(C(o)),e||Eo("\u811A\u672C\u51FA\u9519\uFF0C\u8BF7\u6C42\u5DF2\u4EA4\u7ED9\u5343\u95EE",J(`\u539F\u56E0\uFF1A${$r(o)}`,`\u8BE6\u7EC6\u60C5\u51B5\u770B ${F} \u7684\u65E5\u5FD7\u3002`)),t({})}}
+{
+// Shared by the local QX controller and the Siri request handler. No URL from a model or user receives credentials.
+const AUTH='https://auth.openai.com', API='https://api.openai.com/v1';
+const TOKEN=AUTH+'/api/accounts/oauth/token';
+const key=k=>'SiriLLM.QXLogin.v1.'+k;
+function read(k){return JSON.parse($prefs.valueForKey(key(k))||'null')}
+function save(k,v){if(!$prefs.setValueForKey(JSON.stringify(v),key(k)))throw Error('圈 X 存储失败')}
+function check(ok,msg='验证失败，请重新登录'){if(!ok)throw Error(msg)}
+const form=obj=>Object.entries(obj).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
+// A single attempt. Only inference may supply QX routing and time limits.
+async function call(url,fields={},bearer='',inference){
+  const json=url===API+'/responses';
+  check(json===!!inference);
+  check([TOKEN,AUTH+'/.well-known/openid-configuration',AUTH+'/.well-known/jwks.json',AUTH+'/api/accounts/oauth/revoke',API+'/models',API+'/responses'].includes(url) || url.startsWith(AUTH+'/') && fields.token_type_hint==='refresh_token');
+  check(!bearer || url===API+'/models'||url===API+'/responses');
+  const post=Object.keys(fields).length>0;
+  const headers={Accept:json?'text/event-stream':'application/json'};
+  if(bearer)headers.Authorization='Bearer '+bearer;
+  if(post)headers['Content-Type']=json?'application/json':'application/x-www-form-urlencoded';
+  let r;
+  const started=Date.now();
+  const stage=json?inference.stage:url===API+'/models'?'模型列表':fields.grant_type==='refresh_token'?'授权续期':'账号服务';
+  const request={url,headers,method:post?'POST':'GET',opts:{redirection:false},...(post?{body:json?JSON.stringify(fields):form(fields)}:{})};
+  let timer;
+  if(json){
+    if(inference.policy)request.opts.policy=inference.policy;
+    headers['User-Agent']=inference.userAgent;
+    request.timeout=inference.timeout;
+    check(request.timeout>0,'已达到设置的最多等待时间，未发送模型请求');
+  }
+  try{
+    const pending=$task.fetch(request);
+    // A script deadline cannot override an earlier native transport timeout.
+    r=json?await Promise.race([pending,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error('timeout')),request.timeout)
+    })]):await pending;
+  }
+  catch(e){
+    // Never return raw transport errors: they may contain headers or the request body.
+    const detail=[e?.error,e?.message,e?.code,typeof e==='string'?e:''].join(' ');
+    const reason=/timed?\s*out|timeout|超时|-1001/i.test(detail)?'超时':
+      /dns|resolve|找不到主机|-1003|-1006/i.test(detail)?'域名解析失败':
+      /certificate|ssl|tls|证书|-120[0-6]/i.test(detail)?'安全连接失败':
+      /reset|lost|断开|-1005/i.test(detail)?'连接中断':
+      /offline|not connected|-1009/i.test(detail)?'网络离线':'未收到 HTTP 响应';
+    const limit=json&&reason==='超时'?'，请求时限 '+request.timeout/1000+' 秒':'';
+    const failure=Error(stage+reason+'（'+((Date.now()-started)/1000).toFixed(1)+' 秒'+limit+'）');
+    // Preserve only a boolean for the original adapter's dropped-connection rule.
+    failure.dropped=json&&(reason==='连接中断'||reason==='未收到 HTTP 响应')&&inference.dropped.test(detail);
+    throw failure
+  }finally{if(timer!=null&&typeof clearTimeout==='function')clearTimeout(timer)}
+  if(r.statusCode!==200){
+    const status=Number(r.statusCode);
+    if(json&&fields.tools&&[400,403,422].includes(status)){
+      const param=String((()=>{try{return JSON.parse(r.body).error.param}catch{return ''}})());
+      const field=/^tools/.test(param)?'搜索工具':/^tool_choice/.test(param)?'工具选择':/^reasoning/.test(param)?'推理设置':'请求';
+      throw Error('联网'+field+'被拒绝（HTTP '+status+'）')
+    }
+    const err=Error(status===429?'已达到用量限制，请在 ChatGPT 管理用量':status===401?'授权已失效，请重新登录':'OpenAI 请求失败 HTTP '+status);
+    err.status=status;
+    err.invalid=status===400&&/invalid_grant/.test(r.body||''); throw err
+  }
+  if(json)return r.body;
+  try{return r.body?JSON.parse(r.body):{}}catch{throw Error('OpenAI 响应格式异常')}
+}
+function credentials(t,old,renew){
+  const scopes=typeof t.scope==='string'?t.scope.split(/\s+/):old?.scopes;
+  check(scopes?.includes('chatgpt.tokens.use.direct')&&scopes.includes('resource.invoke'),'没有获得 ChatGPT 套餐权限');
+  check(/^bearer$/i.test(t.token_type)&&typeof t.access_token==='string'&&t.access_token&&Number.isFinite(t.expires_in)&&t.expires_in>0);
+  if(renew)check(typeof t.refresh_token==='string'&&t.refresh_token,'未获得续期凭证，请关闭自动续期后重试');
+  return {scopes,access:t.access_token,expires:Date.now()+t.expires_in*1000,refresh:renew?t.refresh_token:null}
+}
+async function session(){
+  const a=read('session');check(a?.access,'请先登录 ChatGPT');
+  if(a.expires>Date.now()+30000)return a;
+  check(a.refresh,'登录已到期，请重新登录');
+  check(!(read('busy')>Date.now()),'正在续期，请稍后重试');
+  save('busy',Date.now()+90000);
+  try{
+    check(read('session')?.access===a.access);
+    const t=await call(TOKEN,{grant_type:'refresh_token',client_id:a.client,refresh_token:a.refresh,resource:API});
+    const current=read('session');check(current?.access===a.access);
+    const updated={...current,...credentials(t,a,true)};
+    save('session',updated);return updated
+  }catch(e){
+    if(e.invalid&&read('session')?.access===a.access)save('session',null);
+    throw e
+  }finally{save('busy',0)}
+}
+// QX JavaScriptCore has no guaranteed Web Crypto. Strict RS256 verification of public OpenID signatures only.
+function bytes(str){
+  check(typeof str==='string'&&/^[A-Za-z0-9_-]+$/.test(str)&&str.length%4!==1);
+  let x=0,n=0,out=[];
+  for(const c of str){
+    x=(x<<6)|'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'.indexOf(c);n+=6;
+    if(n>=8){n-=8;out.push((x>>>n)&255)}
+  }
+  check((x&((1<<n)-1))===0);return out
+}
+const hex=a=>a.map(v=>v.toString(16).padStart(2,'0')).join('');
+function decode(str){return JSON.parse(decodeURIComponent(bytes(str).map(b=>'%'+hex([b])).join('')))}
+function sha256(ascii){
+  const a=Array.from(ascii,c=>c.charCodeAt(0)),bits=a.length*8;
+  a.push(128);while(a.length%64!==56)a.push(0);
+  a.push(0,0,0,0,bits>>>24,(bits>>>16)&255,(bits>>>8)&255,bits&255);
+  const H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  const rot=(x,s)=>(x>>>s)|(x<<(32-s));
+  for(let j=0;j<a.length;j+=64){
+    let [A,B,C,D,E,F,G,I]=H,w=[];
+    for(let i=0;i<64;i++){
+      let p=j+i*4,x=w[i-15],y=w[i-2];
+      w[i]=i<16?(a[p]<<24)|(a[p+1]<<16)|(a[p+2]<<8)|a[p+3]:
+       (w[i-16]+(rot(x,7)^rot(x,18)^(x>>>3))+w[i-7]+(rot(y,17)^rot(y,19)^(y>>>10)))|0;
+      const t=I+(rot(E,6)^rot(E,11)^rot(E,25))+((E&F)^(~E&G))+K[i]+w[i];
+      const u=(rot(A,2)^rot(A,13)^rot(A,22))+((A&B)^(B&C)^(A&C));
+      [A,B,C,D,E,F,G,I]=[(t+u)|0,A,B,C,(D+t)|0,E,F,G]
+    }
+    ;[A,B,C,D,E,F,G,I].forEach((v,i)=>H[i]=(H[i]+v)|0)
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')
+}
+// Account-specific, on-device counters. No text, URLs, keys or raw error details.
+function usageKey(a){
+  return 'usage.'+sha256(encodeURIComponent(a.sub||a.client))
+}
+function usageFor(a){
+  try{return a&&read(usageKey(a))||{}}catch{return {}}
+}
+function recordUsage(a,event){
+  try{
+    if(!a||usageKey(read('session'))!==usageKey(a))return;
+    const old=usageFor(a),cost=event.tokens;
+    const measured=Number.isSafeInteger(cost)&&cost>=0;
+    save(usageKey(a),{
+      ok:(old.ok||0)+Number(event.ok),fail:(old.fail||0)+Number(!event.ok),
+      tokens:(old.tokens||0)+(measured?cost:0),reported:(old.reported||0)+Number(measured),
+      history:[{...event,tokens:measured?cost:null},...(old.history||[])].slice(0,20)
+    })
+  }catch{} // A full local store must not discard a model reply.
+}
+// The pinned 1.7.0 adapter supplies the drop matcher (Pn), 503 status (Mt),
+// pause (Re), retry threshold (Nt), user agent (H) and remaining seconds (O).
+// Keep the OAuth request on Responses with redirects disabled on both attempts.
+async function requestPlan(req,account,settings,started,stage){
+  const seconds=Math.min(Ae.max,Math.max(Ae.min,Number.parseInt(settings.Timeout,10)||Ae.default));
+  const left=()=>O(started,seconds);
+  const policy=(settings.Policy||'').trim();
+  function send(){
+    const current=read('session');
+    check(read('enabled')&&current?.access===account.access&&current.model===account.model,'套餐或模型已切换，请重新提问');
+    check(current.expires>Date.now(),'登录已到期，请重新登录');
+    return call(API+'/responses',req,account.access,{stage,policy,userAgent:H,dropped:Pn,timeout:left()*1000})
+  }
+  try{return await send()}
+  catch(error){
+    if((!error.dropped&&error.status!==Mt)||left()<Nt)throw error;
+    if(error.status===Mt)await Oe(Re);
+    // Recheck the session and deduct the elapsed time, including the 503 pause.
+    return send()
+  }
+}
+
+// Invoked inside the pinned original Siri adapter. No API key or provider fallback here.
+async function runPlan(){
+  Pt('OFF');
+  const settings=$o(), parsed=Er(globalThis.$request.body,globalThis.$request.headers);
+  if(!parsed||!wt(settings,parsed.feature))return Ct({response:{status:403,headers:{'Content-Type':'text/plain'},body:'此请求未启用或格式不支持'}});
+  const previous=lo(globalThis.$request.url);
+  const sessionInfo={id:previous||je(),resumed:!!previous};
+  const started=Date.now(),account=read("session");
+  let tokens;
+  let messages=parsed.messages,outcome;
+  try{
+    const a=await session();check(a.model,'请在本机登录页选择模型');
+    const cache='plan/'+a.client+'/'+sessionInfo.id;
+    if(previous&&!messages.some(m=>m.role==='assistant'))messages=ko(cache).concat(messages);
+    const compose=parsed.mode==='compose',vision=parsed.feature==='vision';
+    const instructions=compose?Ye(settings.ComposePrompt||Ve):vision?(settings.VisionPrompt||rt):(settings.SystemPrompt||Q(false));
+    const input=messages.filter(m=>['user','assistant'].includes(m.role)).map(m=>({role:m.role,content:m.parts.map(p=>Dn(m.role,p))}));
+    const req={model:a.model,input,instructions:instructions+'\n\n'+Lt(),store:false,stream:true};
+    const effort=read('effort.'+a.model);
+    if(['low','medium','high'].includes(effort))req.reasoning={effort};
+    else if(a.model==='gpt-6-luna')req.reasoning={effort:'low'};
+    if(!compose&&(parsed.feature==='chat'||vision)&&settings.WebSearch==='1')req.tools=Yo;
+    const stage=compose||parsed.feature==='compose'?'写作请求':vision?'识图请求':req.tools?'联网请求':'普通问答';
+    const raw=await requestPlan(req,a,settings,started,stage);
+    const current=read('session');
+    check(read('enabled')&&current?.access===a.access&&current.model===a.model,'套餐或模型已切换，请重新提问');
+    let completed,delta='';
+    for(const line of raw.split(/\r?\n/)){
+      if(!line.startsWith('data:'))continue;
+      const data=line.slice(5).trim();if(!data||data==='[DONE]')continue;
+      const event=JSON.parse(data);
+      check(!['error','response.failed','response.incomplete'].includes(event.type),'模型返回失败或回答不完整');
+      if(event.type==='response.output_text.delta')delta+=event.delta;
+      if(event.type==='response.completed')completed=event.response
+    }
+    check(completed&&completed.status==='completed','未收到完整回答');
+    tokens=completed.usage?.total_tokens;
+    const result=qn(completed),text=Jn(result.text||delta).trim();check(text,'没有收到文本');
+    outcome={ok:true,kind:'text',text,annotations:result.annotations};
+    if(parsed.mode==='compose'){const v=Qe(text);outcome.text=v.body||text;outcome.refinements=v.refinements}
+    Ao(cache,[...de(messages,me),{role:'assistant',parts:[{type:'text',text:outcome.text}]}])
+  }catch(e){
+    outcome={ok:false,kind:'text',text:/^[\u4e00-\u9fff]|^OpenAI 请求失败 HTTP \d+$/.test(e.message)?e.message:'ChatGPT 请求失败，请检查登录状态或网络。'}
+  }
+  recordUsage(account,{t:Date.now(),model:account?.model||'ChatGPT',feature:parsed.feature,
+    ok:outcome.ok,ms:Date.now()-started,chars:outcome.ok?outcome.text.length:0,tokens});
+  const body=Pr({...parsed,outcome,messages,continueUrl:'https://chatgpt.com/',session:sessionInfo});
+  Ct({response:{status:200,headers:wr,body}})
+}
+if(globalThis.$prefs&&read('enabled'))runPlan().catch(()=>Ct({response:{status:502,headers:{'Content-Type':'text/plain'},body:'套餐请求失败'}}));
+else _o();
+
+}})();

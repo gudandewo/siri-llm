@@ -74,7 +74,7 @@ const ask=(question='hello',agent='Siri')=>run('SiriLLM.request',{url:'https://p
    assert.equal(calls,before+1);
    assert([seconds*1000,(seconds-1)*1000].includes(transportTimeout),agent);
    assert.equal(payload.model,'demo');
-   assert.deepEqual(payload.tools,agent==='Siri'?[{type:'web_search'}]:undefined);
+   assert.deepEqual(payload.tools,agent!=='WritingTools'?[{type:'web_search'}]:undefined);
  }
  delete db.SiriLLMSettings;
  const sk='SiriLLM.QXLogin.v1.session';

@@ -59,7 +59,7 @@ async function probe(sequence,{agent='Siri',group,search='1',route=policy,second
     const payload=JSON.parse(r.body);
     assert.equal(payload.stream,true);assert.equal(payload.store,false);assert.equal(payload.model,model);
     assert.match(payload.instructions,/当前时间/);
-    assert.deepEqual(payload.tools,search==='1'&&agent==='Siri'&&group!=='compose_none'?[{type:'web_search'}]:undefined);
+    assert.deepEqual(payload.tools,search==='1'&&agent!=='WritingTools'&&group!=='compose_none'?[{type:'web_search'}]:undefined);
   }
   const usage=JSON.parse(db[Object.keys(db).find(k=>k.startsWith(prefix+'usage.'))]||'null');
   if(usage)assert.equal(usage.history.length,1);
