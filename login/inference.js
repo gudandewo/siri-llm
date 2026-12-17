@@ -5,6 +5,8 @@ async function runPlan(){
   if(!parsed||!it(settings,parsed.feature))return xt({response:{status:403,headers:{'Content-Type':'text/plain'},body:'此请求未启用或格式不支持'}});
   const previous=Vt(globalThis.$request.url);
   const sessionInfo={id:previous||Pe(),resumed:!!previous};
+  const started=Date.now(),account=read("session");
+  let tokens;
   let messages=parsed.messages,outcome;
   try{
     const a=await session();check(a.model,'请在本机登录页选择模型');
@@ -31,6 +33,7 @@ async function runPlan(){
       if(event.type==='response.completed')completed=event.response
     }
     check(completed&&completed.status==='completed','未收到完整回答');
+    tokens=completed.usage?.total_tokens;
     const result=_n(completed),text=vn(result.text||delta).trim();check(text,'没有收到文本');
     outcome={ok:true,kind:'text',text,annotations:result.annotations};
     if(parsed.mode==='compose'){const v=Fe(text);outcome.text=v.body||text;outcome.refinements=v.refinements}
@@ -38,6 +41,8 @@ async function runPlan(){
   }catch(e){
     outcome={ok:false,kind:'text',text:/^[\u4e00-\u9fff]|^OpenAI 请求失败 HTTP \d+$/.test(e.message)?e.message:'ChatGPT 请求失败，请检查登录状态或网络。'}
   }
+  recordUsage(account,{t:Date.now(),model:account?.model||'ChatGPT',feature:parsed.feature,
+    ok:outcome.ok,ms:Date.now()-started,chars:outcome.ok?outcome.text.length:0,tokens});
   const body=gr({...parsed,outcome,messages,continueUrl:'https://chatgpt.com/',session:sessionInfo});
   xt({response:{status:200,headers:rr,body}})
 }

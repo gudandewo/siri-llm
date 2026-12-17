@@ -1,8 +1,9 @@
 const vm=require('vm'),fs=require('fs'),assert=require('assert');
 async function test(q){
+ let sample=null;
  const requests=[],db={},logs=[],store={read:k=>db[k],write:(v,k)=>(db[k]=v,true)};
  const run=(path,method='GET',headers={},body='',file='web')=>new Promise((resolve,reject)=>{
- const ctx={console:{log:(...a)=>logs.push(a)},$request:{url:'https://oauth2-open.qianwen.com'+path,method,headers,body},$done:r=>resolve(r?.response||r),...q?{$task:{fetch:async r=>(requests.push(r),{statusCode:200,body:JSON.stringify({models:[{visibility:'list',slug:'demo',display_name:'Demo'}]})})},$prefs:{valueForKey:store.read,setValueForKey:store.write}}:{$environment:{'surge-version':undefined},$rocket:{},$httpClient:{},$persistentStore:store},setTimeout:(...args)=>setTimeout(...args).unref(),clearTimeout,TextEncoder,TextDecoder,crypto:global.crypto};
+ const ctx={console:{log:(...a)=>logs.push(a)},$request:{url:'https://oauth2-open.qianwen.com'+path,method,headers,body},$done:r=>resolve(r?.response||r),...q?{$task:{fetch:async r=>(requests.push(r),sample||{statusCode:200,body:JSON.stringify({models:[{visibility:'list',slug:'demo',display_name:'Demo'}]})})},$prefs:{valueForKey:store.read,setValueForKey:store.write}}:{$environment:{'surge-version':undefined},$rocket:{},$httpClient:{},$persistentStore:store},setTimeout:(...args)=>setTimeout(...args).unref(),clearTimeout,TextEncoder,TextDecoder,crypto:global.crypto};
  vm.runInNewContext(fs.readFileSync(__dirname+'/../dist/SiriLLM.'+file+'.js','utf8'),ctx,{timeout:1000})
  });
  let r=await run('/gateway/oauth/banned');console.log(q,r.status,Object.keys(db));assert(r.headers?.Location);
@@ -23,7 +24,7 @@ async function test(q){
  assert(!(await invoke('finish')).ok);
  db['SiriLLM.QXLogin.v1.session']=JSON.stringify({client:'fake',access:'SECRET',expires:Date.now()+3600000});
  const ctx={g:{page:'models'},re(){},Be:()=>({arg:'DeepSeek'}),Fe:p=>p.arg+'Key',It:p=>p.arg+'Model',window:{addEventListener(){}},s:await invoke(),Fo:checked=>checked,G:o=>o,d:(tag,props,...children)=>({tag,props,children}),C(){},Wo(){},F:(_,b)=>invoke(b.op,b),he(){},Nt:async()=>true,u:{},crypto:require('node:crypto').webcrypto,URLSearchParams,btoa,location:{assign:url=>ctx.url=url}};
- for(const fn of ['Se','te','le','oe','ke','Oe'])ctx[fn]=(...args)=>args;
+ for(const fn of ['Se','te','le','oe','ke','Oe','fe','rt','ge','N'])ctx[fn]=(...args)=>args;
  vm.runInNewContext(fs.readFileSync(__dirname+'/panel.js','utf8'),ctx);
  assert(JSON.stringify(ctx.planCard()).includes('获取可用模型'));
  assert(!page.body.includes('套餐联网搜索')&&!page.body.includes('联网模型'));
@@ -60,6 +61,25 @@ async function test(q){
  const gpt=requests.at(-1);
  assert.equal(new URL(gpt.url).hostname,'api.openai.com');
  assert(JSON.stringify(gpt.headers).includes('SECRET')&&!JSON.stringify(gpt).includes(set.DeepSeekKey));
+ const first=await invoke();
+ assert.equal(first.plan.stats.fail,1);
+ assert.equal(first.plan.history[0].model,'demo');
+ const deep=first.stats;
+ sample={statusCode:200,body:'data: '+JSON.stringify({type:'response.completed',response:{status:'completed',usage:{total_tokens:157},output:[{type:'message',content:[{type:'output_text',text:'PRIVATE_REPLY'}]}]}})+'\n\n'};
+ for(let i=0;i<21;i++)await ask();
+ sample=null;
+ await ctx.planAction('status');
+ assert.equal(ctx.s.plan.stats.ok,21);assert.equal(ctx.s.plan.stats.tokens,3297);
+ assert.equal(ctx.s.plan.history.length,20);assert.equal(ctx.s.plan.history[0].tokens,157);
+ assert(JSON.stringify(ctx.planStats()).includes('Token 用量'));
+ assert(JSON.stringify(ctx.planCard()).includes('chatgpt.com/settings/usage'));
+ const key=Object.keys(db).find(k=>k.includes('QXLogin.v1.usage.'));
+ assert(key&&!/SECRET|hello|PRIVATE_REPLY/.test(db[key]));
+ const sessionKey='SiriLLM.QXLogin.v1.session',savedSession=db[sessionKey];
+ db[sessionKey]=JSON.stringify({...JSON.parse(savedSession),sub:'other'});
+ assert.equal((await invoke()).plan.history.length,0);db[sessionKey]=savedSession;
+ await ctx.clearPlanStats();assert.equal(ctx.s.plan.history.length,0);
+ assert.equal(ctx.s.plan.stats.tokens,0);assert.deepEqual((await invoke()).stats,deep);
  await ctx.switchRoute(true);assert(!ctx.s.plan.enabled);
  await ctx.planAction('logout');
  assert(!ctx.s.plan.signed);

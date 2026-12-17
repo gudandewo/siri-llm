@@ -1,5 +1,17 @@
 // Inserted into the existing settings page. Only display metadata, never OAuth tokens.
 let planBusy=false,planOptions=[],planRenew=false;
+function planStats(){
+  const r=s.plan.stats,total=r.ok+r.fail,rate=total?Math.round(100*r.ok/total):null;
+  return oe({title:"数据",hint:"本机 · ChatGPT 套餐",action:ge("刷新",()=>planAction("status"))},
+    d("div",{class:"stats"},
+      rt("成功率",rate===null?"—":rate+"%",total?"成功 "+r.ok+" 次 · 失败 "+r.fail+" 次":"还没有请求",rate===null?null:N(rate,rate>=90?"good":rate>=60?"warn":"bad")),
+      rt("请求",String(total),"本机累计"),
+      rt("Token 用量",r.reported?r.tokens.toLocaleString():"—",r.reported?"已返回用量的 "+r.reported+" 次":"等待接口返回用量"),
+      rt("平均耗时",r.average,"最近成功的请求")))
+}
+async function clearPlanStats(){
+  if(await Nt("清除套餐统计？","仅清除当前账号在本机的请求统计和记录。官方用量及 API Key 记录不变。",{confirm:"清除",danger:true}))await planAction("clearUsage")
+}
 function routeCard(){
   const p=s.plan,c=s.config;
   if(!p?.signed&&!p?.enabled)return null;
@@ -55,6 +67,7 @@ function planCard(){
   const btn=(text,onclick,primary=false)=>G({text,onclick,primary,disabled:planBusy});
   const rows=[Se("当前模式",p.enabled?"ChatGPT 套餐":"API Key")];
   if(p.signed){
+    rows.push(le(fe("套餐额度与点数"),d("a",{class:"link",href:"https://chatgpt.com/settings/usage",rel:"noreferrer noopener",target:"_blank"},"查看官方用量 ↗")));
     if(p.model)rows.push(Se("套餐模型",p.model));
     rows.push(Se("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){

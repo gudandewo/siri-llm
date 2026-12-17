@@ -1,11 +1,21 @@
 function summary(){
   const a=read('session');
-  return {enabled:!!read('enabled'),signed:!!a,known:!!read('registration'),model:a?.model,expires:a?.expires,expired:!!a&&a.expires<=Date.now()+30000,renew:!!a?.refresh}
+  const usage=usageFor(a),records=usage.history||[];
+  const recent=records.filter(x=>x.ok);
+  const stats={ok:usage.ok||0,fail:usage.fail||0,tokens:usage.tokens||0,reported:usage.reported||0,
+    average:recent.length?(recent.reduce((n,x)=>n+x.ms,0)/recent.length/1000).toFixed(1)+' 秒':'—'};
+  const history=records.map(x=>({..._r(x),tokens:x.tokens}));
+  return {stats,history,enabled:!!read('enabled'),signed:!!a,known:!!read('registration'),model:a?.model,expires:a?.expires,expired:!!a&&a.expires<=Date.now()+30000,renew:!!a?.refresh}
 }
 async function handle(b){
   // Code exchange is restricted to the existing loopback callback.
-  if(!['status','models','enable','disable','start','logout'].includes(b.op))return {ok:false,error:'不支持的操作'};
+  if(!['clearUsage','status','models','enable','disable','start','logout'].includes(b.op))return {ok:false,error:'不支持的操作'};
   try{
+    if(b.op==='clearUsage'){
+      const a=read('session');check(a&&read('enabled'),'请先启用套餐');
+      save(usageKey(a),null);
+      return {ok:true,plan:summary(),message:'已清除本机套餐统计'}
+    }
     const result=await action(b.op,b);
     return {ok:true,...result,plan:summary()}
   }catch(e){
