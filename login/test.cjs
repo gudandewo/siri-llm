@@ -3,7 +3,7 @@ const {readFileSync}=require('node:fs'),vm=require('node:vm'),assert=require('no
 const src=n=>readFileSync(__dirname+'/../dist/'+n+'.js','utf8');
 const {publicKey,privateKey}=crypto.generateKeyPairSync('rsa',{modulusLength:2048});
 const db={},local='http://127.0.0.1:9999',path='/siri-llm/',auth='https://auth.openai.com',api='https://api.openai.com/v1';
-let nonce,fail='',refresh=0,exchanges=0,calls=0,revoked=0,payload;
+let nonce,fail='',refresh=0,exchanges=0,calls=0,revoked=0,payload,transportTimeout;
 const enc=s=>Buffer.from(JSON.stringify(s)).toString('base64url');
 function signed(client){
  const body=enc({alg:'RS256',kid:'k'})+'.'+enc({iss:auth,aud:client,nonce:fail==='nonce'?'wrong':nonce,sub:'test',exp:Date.now()/1000+300,iat:Math.floor(Date.now()/1000)});
@@ -11,6 +11,7 @@ function signed(client){
 }
 async function mock(r){
  calls++;assert.equal(r.opts.redirection,false);
+ if(r.url!==api+'/responses')assert.equal(r.timeout,undefined);
  const ok=b=>({statusCode:200,body:typeof b==='string'?b:JSON.stringify(b)});
  if(r.url===auth+'/.well-known/jwks.json')return ok({keys:[{...publicKey.export({format:'jwk'}),kid:'k'}]});
  if(r.url===auth+'/.well-known/openid-configuration')return ok({issuer:auth,revocation_endpoint:auth+'/revoke'});
@@ -24,6 +25,7 @@ async function mock(r){
  assert.equal(r.headers.Authorization,'Bearer test'+refresh);
  if(r.url===api+'/models')return ok({models:[{visibility:'hidden',slug:'x'},{visibility:'list',slug:'demo',display_name:'Demo'}]});
  assert.equal(r.url,api+'/responses');payload=JSON.parse(r.body);assert.equal(payload.stream,true);assert.equal(payload.store,false);
+ transportTimeout=r.timeout;assert(!('timeout' in payload));
  if(fail==='timeout')throw {error:'The request timed out. redact-me'};
  if(fail==='dns')throw {code:-1003,message:'redact-me'};
  if(fail==='unsupported')return {statusCode:400,body:JSON.stringify({error:{param:'tools[0].type',message:'redact-me'}})};
@@ -51,7 +53,7 @@ async function start(renew=true){
  assert.equal(x.challenge,crypto.createHash('sha256').update(verifier).digest('hex'));
  return {state,code:'fake',client_id:'oaiapp_test'}
 }
-const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':'Siri'},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:question}}]})});
+const ask=(question='hello',agent='Siri')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':agent},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:question}}]})});
 (async()=>{
  const page=await run('QXLogin',{path,headers});assert.match(page.body,/Continue with ChatGPT/);
  new vm.Script(page.body.split('<script>')[1].split('</script>')[0]);
@@ -64,6 +66,16 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  assert.deepEqual((await act('models')).list,[['demo','Demo']]);assert.ok((await act('enable',{model:'demo'})).ok);
  let a=await ask();assert.match(a.body,/SIRI_OK/);assert.equal(payload.input[0].content[0].text,'hello');
  assert(!payload.tools);assert(!payload.reasoning);assert(!payload.max_tool_calls);
+ assert([59000,60000].includes(transportTimeout));
+ for(const [agent,value,seconds] of [['Siri','5',10],['Siri','invalid',60],['WritingTools','75',75],['VisualIntelligence','180',110]]){
+   db.SiriLLMSettings=JSON.stringify({Timeout:value,WebSearch:'1'});
+   const before=calls;
+   await ask('hello',agent);
+   assert.equal(calls,before+1);
+   assert([seconds*1000,(seconds-1)*1000].includes(transportTimeout),agent);
+   assert.equal(payload.model,'demo');assert.equal(payload.tools[0].type,'web_search');
+ }
+ delete db.SiriLLMSettings;
  const sk='SiriLLM.QXLogin.v1.session';
  db[sk]=JSON.stringify({...JSON.parse(db[sk]),searchModel:'gpt-6-luna'});
  db['SiriLLM.QXLogin.v1.search']='true';
@@ -75,7 +87,10 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  assert(!payload.tool_choice&&!payload.reasoning&&!payload.store);
  await ask();assert.equal(payload.model,'demo');assert.equal(payload.tools[0].type,'web_search');
  for(const [mode,msg] of [['timeout','联网请求超时'],['dns','联网请求域名解析失败'],['unsupported','联网搜索工具被拒绝']]){
+   const before=calls;
    fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);
+   assert.equal(calls,before+1);
+   if(mode==='timeout')assert.match(a.body,/请求时限 (59|60) 秒/);
  }
  fail='skip';a=await ask('你好');assert.match(a.body,/SIRI_OK/);fail='';
  db.SiriLLMSettings=JSON.stringify({WebSearch:'0'});await ask('新闻');assert(!payload.tools);

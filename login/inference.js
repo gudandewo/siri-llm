@@ -21,7 +21,10 @@ async function runPlan(){
       req.instructions+='\n\n'+bt();
     }
     check(read('enabled')&&read('session')?.access===a.access);
-    const raw=await call(API+'/responses',req,a.access,true);
+    // Match the pinned adapter's Timeout bounds and remaining whole seconds.
+    // QX expects milliseconds on the transport, never in the Responses JSON.
+    const seconds=Math.min(he.max,Math.max(he.min,Number.parseInt(settings.Timeout,10)||he.default));
+    const raw=await call(API+'/responses',req,a.access,true,()=>O(started,seconds)*1000);
     check(read('enabled')&&read('session')?.access===a.access);
     let completed,delta='';
     for(const line of raw.split(/\r?\n/)){
