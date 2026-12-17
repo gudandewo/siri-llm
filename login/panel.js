@@ -1,12 +1,34 @@
 // Inserted into the existing settings page. Only display metadata, never OAuth tokens.
 let planBusy=false,planOptions=[],planRenew=false;
+function routeCard(){
+  const p=s.plan,c=s.config;
+  if(!p?.signed&&!p?.enabled)return null;
+  const current=p.enabled?"ChatGPT · "+(p.model||"需登录"):c.ok?c.label+" · "+c.model:"API Key 未配置";
+  const canResume=p.signed&&p.model&&(!p.expired||p.renew);
+  const target=p.enabled?c.ok&&c.label:canResume&&"ChatGPT";
+  return oe({title:"当前使用",hint:current},
+    target?Oe(G({text:"切换到 "+target,primary:true,disabled:planBusy,onclick:()=>switchRoute(p.enabled)})):null,
+    ke(p.enabled?"下方是 API Key 配置。修改后请先保存，切换时会保留 ChatGPT 登录。":"下方配置用于当前问答。可在概览管理 ChatGPT 账号。"))
+}
+async function switchRoute(toAPI){
+  if(Object.keys(u).length){he("请先保存或撤销修改","bad");return}
+  if(toAPI&&!s.config.ok){he("请先配置服务商和密钥","bad");return}
+  await planAction(toAPI?"disable":"enable",toAPI?{}:{model:s.plan.model})
+}
+async function offerRoute(changes){
+  if(!s.plan?.enabled||!s.config.ok)return;
+  const provider=Be();
+  if(!["Provider",Fe(provider),It(provider),"RelayURL"].some(k=>Object.hasOwn(changes,k)))return;
+  if(await Nt("切换到 "+s.config.label+"？","已保存 "+s.config.model+"。切换后使用该服务商的 API Key，保留 ChatGPT 登录。",{confirm:"切换"}))await switchRoute(true)
+}
 function planRefresh(){
+  if(g.page==="models"){Wo();re();return}
   C("plan");C("hero");C("stats");C("history");Wo()
 }
 async function planAction(op,extra={}){
   if(planBusy)return;
   if(op==="logout"&&!await Nt("退出 ChatGPT？","会清除本机登录凭证并恢复 API Key 模式。",{confirm:"退出",danger:true}))return;
-  if(op==="start"&&Object.keys(u).length){he("请先保存当前修改","bad");return}
+  if(["start","enable","disable"].includes(op)&&Object.keys(u).length){he("请先保存当前修改","bad");return}
   planBusy=true;C("plan");
   try{
     if(op==="start"){
@@ -24,7 +46,7 @@ async function planAction(op,extra={}){
     s.plan=res.plan;
     planOptions=op==="models"?res.list:[];
     if(op==="logout")planRenew=false;
-    if(op!=="status")he(res.message||({enable:"已启用 ChatGPT 套餐",disable:"已切回 API Key",models:"请选择模型",logout:"已退出"})[op])
+    if(op!=="status")he(res.message||({enable:"已启用 ChatGPT 套餐",disable:s.config?.ok?"已切换到 "+s.config.label:"已切回 API Key",models:"请选择模型",logout:"已退出"})[op])
   }catch{he("请打开本机登录页重试","bad")}
   finally{planBusy=false;if(s)planRefresh()}
 }
@@ -42,7 +64,7 @@ function planCard(){
       }else rows.push(Oe(btn(p.model?"更换套餐模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
       if(!p.enabled&&p.model&&!planOptions.length)rows.push(Oe(btn("启用 ChatGPT 套餐",()=>planAction("enable",{model:p.model}),true)))
     }
-    if(p.enabled)rows.push(Oe(btn("切回 API Key 模式",()=>planAction("disable"))));
+    if(p.enabled)rows.push(Oe(btn(s.config?.ok?"切换到 "+s.config.label+"（API Key）":"切回 API Key 模式",()=>planAction("disable"))));
     rows.push(Oe(G({text:"退出 ChatGPT",danger:true,disabled:planBusy,onclick:()=>planAction("logout")})))
   }else{
     rows.push(le(d("label",{},d("input",{type:"checkbox",checked:planRenew,onchange:event=>{planRenew=event.target.checked}})," 保存续期凭证，到期按需续期")));
