@@ -34,6 +34,9 @@ async function test(q){
  await ctx.planAction('enable',{model:'demo'});
  assert(ctx.s.plan.enabled);
  assert.equal((await invoke()).plan.model,'demo');
+ assert(!(await invoke('searchModel',{model:'unknown'})).ok);
+ await ctx.planAction('searchModel',{model:'demo'});assert.equal(ctx.s.plan.searchModel,'demo');
+ await ctx.planAction('searchModel',{model:''});assert.equal(ctx.s.plan.searchModel,'');
  await ctx.planAction('disable');
  assert(!ctx.s.plan.enabled);
  await ctx.planAction('logout');

@@ -68,8 +68,12 @@ const ask=(question='hello')=>run('SiriLLM.request',{url:'https://prod-yabuli.qi
  assert(!payload.tools);assert(!payload.reasoning);assert(!payload.max_tool_calls);
  a=await ask('今天的热点新闻');assert.match(a.body,/SIRI_OK/);assert.equal(payload.tools[0].type,'web_search');assert.equal(payload.tool_choice,'required');
  assert.equal(payload.tools[0].search_context_size,'low');
- assert.equal(payload.reasoning.effort,'low');assert.equal(payload.max_tool_calls,1);
+ assert.equal(payload.reasoning.effort,'low');assert(!('max_tool_calls' in payload));
  assert.equal(payload.model,'demo');assert.equal(payload.store,false);
+ const sk='SiriLLM.QXLogin.v1.session';
+ db[sk]=JSON.stringify({...JSON.parse(db[sk]),searchModel:'gpt-6-luna'});
+ await ask('今天的新闻');assert.equal(payload.model,'gpt-6-luna');assert.equal(payload.reasoning.effort,'none');assert.equal(payload.tool_choice,'required');
+ await ask();assert.equal(payload.model,'demo');
  fail='compat';a=await ask('今日新闻');assert.match(a.body,/SIRI_OK/);assert(!payload.reasoning);assert.equal(payload.tool_choice,'required');
  for(const [mode,msg] of [['timeout','联网请求超时'],['dns','联网请求域名解析失败'],['unsupported','联网搜索工具被拒绝']]){
    fail=mode;a=await ask('今天新闻');assert(a.body.includes(msg),mode);assert.doesNotMatch(a.body,/redact-me/);
