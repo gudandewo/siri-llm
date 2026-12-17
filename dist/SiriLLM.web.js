@@ -27,7 +27,10 @@ function read(k){return JSON.parse($prefs.valueForKey(key(k))||'null')}
 function save(k,v){if(!$prefs.setValueForKey(JSON.stringify(v),key(k)))throw Error('圈 X 存储失败')}
 function check(ok,msg='验证失败，请重新登录'){if(!ok)throw Error(msg)}
 const form=obj=>Object.entries(obj).map(([k,v])=>encodeURIComponent(k)+'='+encodeURIComponent(v)).join('&');
-async function call(url,fields={},bearer='',json=false,remainingMs){
+// A single attempt. Only inference may supply QX routing and time limits.
+async function call(url,fields={},bearer='',inference){
+  const json=url===API+'/responses';
+  check(json===!!inference);
   check([TOKEN,AUTH+'/.well-known/openid-configuration',AUTH+'/.well-known/jwks.json',AUTH+'/api/accounts/oauth/revoke',API+'/models',API+'/responses'].includes(url) || url.startsWith(AUTH+'/') && fields.token_type_hint==='refresh_token');
   check(!bearer || url===API+'/models'||url===API+'/responses');
   const post=Object.keys(fields).length>0;
@@ -36,17 +39,19 @@ async function call(url,fields={},bearer='',json=false,remainingMs){
   if(post)headers['Content-Type']=json?'application/json':'application/x-www-form-urlencoded';
   let r;
   const started=Date.now();
-  const stage=url===API+'/responses'?(fields.tools?'联网请求':'普通问答'):url===API+'/models'?'模型列表':fields.grant_type==='refresh_token'?'授权续期':'账号服务';
+  const stage=json?inference.stage:url===API+'/models'?'模型列表':fields.grant_type==='refresh_token'?'授权续期':'账号服务';
   const request={url,headers,method:post?'POST':'GET',opts:{redirection:false},...(post?{body:json?JSON.stringify(fields):form(fields)}:{})};
   let timer;
-  if(remainingMs){
-    request.timeout=remainingMs();
+  if(json){
+    if(inference.policy)request.opts.policy=inference.policy;
+    headers['User-Agent']=inference.userAgent;
+    request.timeout=inference.timeout;
     check(request.timeout>0,'已达到设置的最多等待时间，未发送模型请求');
   }
   try{
     const pending=$task.fetch(request);
     // A script deadline cannot override an earlier native transport timeout.
-    r=remainingMs?await Promise.race([pending,new Promise((_,reject)=>{
+    r=json?await Promise.race([pending,new Promise((_,reject)=>{
       timer=setTimeout(()=>reject(Error('timeout')),request.timeout)
     })]):await pending;
   }
@@ -58,26 +63,21 @@ async function call(url,fields={},bearer='',json=false,remainingMs){
       /certificate|ssl|tls|证书|-120[0-6]/i.test(detail)?'安全连接失败':
       /reset|lost|断开|-1005/i.test(detail)?'连接中断':
       /offline|not connected|-1009/i.test(detail)?'网络离线':'未收到 HTTP 响应';
-    const limit=remainingMs&&reason==='超时'?'，请求时限 '+request.timeout/1000+' 秒':'';
-    throw Error(stage+reason+'（'+((Date.now()-started)/1000).toFixed(1)+' 秒'+limit+'）')
+    const limit=json&&reason==='超时'?'，请求时限 '+request.timeout/1000+' 秒':'';
+    const failure=Error(stage+reason+'（'+((Date.now()-started)/1000).toFixed(1)+' 秒'+limit+'）');
+    // Preserve only a boolean for the original adapter's dropped-connection rule.
+    failure.dropped=json&&(reason==='连接中断'||reason==='未收到 HTTP 响应')&&inference.dropped.test(detail);
+    throw failure
   }finally{if(timer!=null&&typeof clearTimeout==='function')clearTimeout(timer)}
   if(r.statusCode!==200){
     const status=Number(r.statusCode);
     if(json&&fields.tools&&[400,403,422].includes(status)){
       const param=String((()=>{try{return JSON.parse(r.body).error.param}catch{return ''}})());
-      // Only retry an explicit parameter rejection. Never resubmit a timeout.
-      if(status===400 && /^reasoning(?:\.|$)/.test(param)&&fields.reasoning){
-        const {reasoning,...compatible}=fields;
-        return call(url,compatible,bearer,json,remainingMs)
-      }
-      if(status===400&&param.endsWith('search_context_size')&&fields.tools[0]?.search_context_size){
-        const tools=fields.tools.map(({search_context_size,...rest})=>rest);
-        return call(url,{...fields,tools},bearer,json,remainingMs)
-      }
       const field=/^tools/.test(param)?'搜索工具':/^tool_choice/.test(param)?'工具选择':/^reasoning/.test(param)?'推理设置':'请求';
       throw Error('联网'+field+'被拒绝（HTTP '+status+'）')
     }
     const err=Error(status===429?'已达到用量限制，请在 ChatGPT 管理用量':status===401?'授权已失效，请重新登录':'OpenAI 请求失败 HTTP '+status);
+    err.status=status;
     err.invalid=status===400&&/invalid_grant/.test(r.body||''); throw err
   }
   if(json)return r.body;
@@ -369,7 +369,7 @@ X-Title: Siri`,rows:3,oninput:S=>L(p("Headers"),S.target.value)}),Te({title:"\u9
 `:"",b=r&&Ka()?`\u8054\u7F51\u641C\u7D22\u6253\u5F00\u7740\uFF0C\u8FD9\u65F6\u4E0D\u80FD\u753B\u56FE\u3002
 `:"";return ze("\u7ED8\u56FE",p,r?b+m+`\u5BF9\u8BDD\u6A21\u578B\u9700\u8981\u652F\u6301\u5DE5\u5177\u8C03\u7528\uFF0C\u624D\u80FD\u81EA\u5DF1\u51B3\u5B9A\u8981\u4E0D\u8981\u753B\u56FE\u3002
 \u56FE\u7247\u8981\u5C0F\u4E8E 9 MB\u3002`:`\u9009\u4E00\u5BB6\uFF0C\u5C31\u80FD\u8BA9 Siri \u753B\u56FE\u3002
-\u753B\u56FE\u548C\u5BF9\u8BDD\u7528\u540C\u4E00\u5BB6\u7684\u5BC6\u94A5\u3002`)},za=()=>{let r=Be();return r.relay?v("RelayFormat")||"openai":r.custom?r.format||"openai":r.id==="claude"?"anthropic":"openai"},Bt=()=>{let r=Be(),c=za(),p=v(It(r))||r.model||"";if(r.id==="deepseek")return{hint:"\u53EA\u6709 deepseek-flash \u652F\u6301",exclusive:!0};if(c==="responses")return{hint:"\u4F7F\u7528 Responses \u539F\u751F web_search",exclusive:!1};if(c==="anthropic"){let m=/gemini/i.test(p);return{hint:m?"\u7ECF Claude \u63A5\u53E3\u89E6\u53D1 Google \u641C\u7D22":"\u4F7F\u7528 Claude \u539F\u751F web_search",exclusive:m}}return null},ji=()=>!!Bt()&&v("WebSearch")==="1",Ka=()=>!!Bt()?.exclusive&&v("WebSearch")==="1",Ha=()=>{let r=s.plan?.enabled?{hint:"使用 Responses 原生 web_search",exclusive:!1}:Bt();if(!r)return null;let c=v("WebSearch")==="1";return d("section",{class:"card"},d("div",{class:"card-head"},se(d("h2",{},"\u8054\u7F51\u641C\u7D22"),d("p",{class:"hint"},r.hint)),Fo(c,"\u8054\u7F51\u641C\u7D22",p=>{L("WebSearch",p?"1":"0"),re()})),d("div",{class:"explain"},d("p",{class:"summary"},"\u56DE\u7B54\u524D\u5148\u4E0A\u7F51\u641C\u7D22\uFF0C\u56DE\u7B54\u91CC\u9644\u4E0A\u6765\u6E90\u5361\u7247\u3002"),d("p",{class:"state"+(c?" active":"")},r.exclusive?"\u6253\u5F00\uFF1A\u8FD9\u65F6 Siri \u4E0D\u80FD\u753B\u56FE\u3002":"\u6253\u5F00\uFF1A\u53EF\u4E0E\u753B\u56FE\u540C\u65F6\u4F7F\u7528\u3002"),d("p",{class:"state"+(c?"":" active")},"\u5173\u95ED\uFF1A\u53EA\u7528\u6A21\u578B\u81EA\u5DF1\u7684\u77E5\u8BC6\u56DE\u7B54\u3002")))},ja={SystemPrompt:{title:"Siri \u5BF9\u8BDD\u63D0\u793A\u8BCD",builtin:()=>v("ImageProvider")?s.builtin.draw:s.builtin.plain,notes:"\u6BCF\u6B21\u63D0\u95EE\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002"},ComposePrompt:{title:"\u5199\u4F5C\u5DE5\u5177\u63D0\u793A\u8BCD",builtin:()=>s.builtin.compose,notes:`\u7ED9\u5199\u4F5C\u5DE5\u5177\u91CC\u7684\u300C\u64B0\u5199\u300D\u7528\u3002
+\u753B\u56FE\u548C\u5BF9\u8BDD\u7528\u540C\u4E00\u5BB6\u7684\u5BC6\u94A5\u3002`)},za=()=>{let r=Be();return r.relay?v("RelayFormat")||"openai":r.custom?r.format||"openai":r.id==="claude"?"anthropic":"openai"},Bt=()=>{let r=Be(),c=za(),p=v(It(r))||r.model||"";if(r.id==="deepseek")return{hint:"\u53EA\u6709 deepseek-flash \u652F\u6301",exclusive:!0};if(c==="responses")return{hint:"\u4F7F\u7528 Responses \u539F\u751F web_search",exclusive:!1};if(c==="anthropic"){let m=/gemini/i.test(p);return{hint:m?"\u7ECF Claude \u63A5\u53E3\u89E6\u53D1 Google \u641C\u7D22":"\u4F7F\u7528 Claude \u539F\u751F web_search",exclusive:m}}return null},ji=()=>!!Bt()&&v("WebSearch")==="1",Ka=()=>!!Bt()?.exclusive&&v("WebSearch")==="1",Ha=()=>{let r=s.plan?.enabled?{hint:"仅用于 Siri 对话"}:Bt();if(!r)return null;let c=v("WebSearch")==="1";return d("section",{class:"card"},d("div",{class:"card-head"},se(d("h2",{},"\u8054\u7F51\u641C\u7D22"),d("p",{class:"hint"},r.hint)),Fo(c,"\u8054\u7F51\u641C\u7D22",p=>{L("WebSearch",p?"1":"0"),re()})),s.plan?.enabled?d("div",{class:"explain"},d("p",{class:"summary"},c?"由当前模型决定是否搜索网页。写作和识图不使用搜索。":"当前模型不会调用网页搜索。")):d("div",{class:"explain"},d("p",{class:"summary"},"\u56DE\u7B54\u524D\u5148\u4E0A\u7F51\u641C\u7D22\uFF0C\u56DE\u7B54\u91CC\u9644\u4E0A\u6765\u6E90\u5361\u7247\u3002"),d("p",{class:"state"+(c?" active":"")},r.exclusive?"\u6253\u5F00\uFF1A\u8FD9\u65F6 Siri \u4E0D\u80FD\u753B\u56FE\u3002":"\u6253\u5F00\uFF1A\u53EF\u4E0E\u753B\u56FE\u540C\u65F6\u4F7F\u7528\u3002"),d("p",{class:"state"+(c?"":" active")},"\u5173\u95ED\uFF1A\u53EA\u7528\u6A21\u578B\u81EA\u5DF1\u7684\u77E5\u8BC6\u56DE\u7B54\u3002")))},ja={SystemPrompt:{title:"Siri \u5BF9\u8BDD\u63D0\u793A\u8BCD",builtin:()=>v("ImageProvider")?s.builtin.draw:s.builtin.plain,notes:"\u6BCF\u6B21\u63D0\u95EE\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002"},ComposePrompt:{title:"\u5199\u4F5C\u5DE5\u5177\u63D0\u793A\u8BCD",builtin:()=>s.builtin.compose,notes:`\u7ED9\u5199\u4F5C\u5DE5\u5177\u91CC\u7684\u300C\u64B0\u5199\u300D\u7528\u3002
 \u8F93\u51FA\u683C\u5F0F\u7684\u8981\u6C42\uFF08\u6B63\u6587\u52A0\u4E09\u6761\u4FEE\u6539\u5EFA\u8BAE\uFF09\u4F1A\u81EA\u52A8\u9644\u5728\u540E\u9762\uFF0C\u4E0D\u7528\u5199\u3002
 \u6BCF\u6B21\u8BF7\u6C42\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002`},VisionPrompt:{title:"\u89C6\u89C9\u667A\u80FD\u63D0\u793A\u8BCD",builtin:()=>s.builtin.vision,notes:`\u7ED9\u76F8\u673A\u8BC6\u56FE\u7528\uFF0C\u7167\u7247\u4F1A\u8FDE\u540C\u63D0\u793A\u8BCD\u4E00\u8D77\u4EA4\u7ED9\u6A21\u578B\u3002
 \u6BCF\u6B21\u8BF7\u6C42\uFF0C\u624B\u673A\u4E0A\u7684\u5F53\u524D\u65F6\u95F4\u4F1A\u81EA\u52A8\u9644\u5728\u6700\u540E\u3002`}},qa=r=>{let c=ja[r],p=c.builtin(),m=g.promptMode[r]||(v(r)?"custom":"builtin"),b=!!g.open[r],h=()=>{g.open[r]=!b,C("prompt:"+r)},y=d("div",{class:"card-head click",role:"button",tabindex:"0","aria-expanded":b?"true":"false",onclick:h,onkeydown:I=>{I.key!=="Enter"&&I.key!==" "||(I.preventDefault(),h())}},se(d("h2",{},c.title),d("p",{class:"hint"},m==="custom"?"\u81EA\u5B9A\u4E49 \xB7 "+Array.from(v(r)||p).length+" \u5B57":"\u4F7F\u7528\u5185\u7F6E")),ot(m==="custom"?"\u81EA\u5B9A\u4E49":"\u5185\u7F6E",m==="custom"?"accent":""),d("span",{class:"chev"},A("chevron",18))),U=b?[te([le(Pt([{value:"builtin",label:"\u5185\u7F6E"},{value:"custom",label:"\u81EA\u5B9A\u4E49"}],m,I=>{g.promptMode[r]=I,I==="builtin"&&L(r,""),C("prompt:"+r)})),Te(m==="custom"?{value:v(r)||p,rows:12,oninput:I=>L(r,I.target.value)}:{value:p,rows:9,readonly:!0})]),ke((m==="custom"?`\u4E0A\u9762\u662F\u5185\u7F6E\u63D0\u793A\u8BCD\uFF0C\u53EF\u4EE5\u76F4\u63A5\u5728\u5B83\u7684\u57FA\u7840\u4E0A\u6539\u3002

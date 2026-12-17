@@ -1,3 +1,25 @@
+// The pinned 1.7.0 adapter supplies the drop matcher (xn), 503 status (St),
+// pause (ke), retry threshold (At), user agent (H) and remaining seconds (O).
+// Keep the OAuth request on Responses with redirects disabled on both attempts.
+async function requestPlan(req,account,settings,started,stage){
+  const seconds=Math.min(he.max,Math.max(he.min,Number.parseInt(settings.Timeout,10)||he.default));
+  const left=()=>O(started,seconds);
+  const policy=(settings.Policy||'').trim();
+  function send(){
+    const current=read('session');
+    check(read('enabled')&&current?.access===account.access&&current.model===account.model,'套餐或模型已切换，请重新提问');
+    check(current.expires>Date.now(),'登录已到期，请重新登录');
+    return call(API+'/responses',req,account.access,{stage,policy,userAgent:H,dropped:xn,timeout:left()*1000})
+  }
+  try{return await send()}
+  catch(error){
+    if((!error.dropped&&error.status!==St)||left()<At)throw error;
+    if(error.status===St)await Ae(ke);
+    // Recheck the session and deduct the elapsed time, including the 503 pause.
+    return send()
+  }
+}
+
 // Invoked inside the pinned original Siri adapter. No API key or provider fallback here.
 async function runPlan(){
   yt('OFF');
@@ -12,20 +34,15 @@ async function runPlan(){
     const a=await session();check(a.model,'请在本机登录页选择模型');
     const cache='plan/'+a.client+'/'+sessionInfo.id;
     if(previous&&!messages.some(m=>m.role==='assistant'))messages=co(cache).concat(messages);
-    const instructions=parsed.mode==='compose'?De(settings.ComposePrompt||Ue):parsed.feature==='vision'?(settings.VisionPrompt||We):(settings.SystemPrompt||Jo(false));
+    const compose=parsed.mode==='compose',vision=parsed.feature==='vision';
+    const instructions=compose?De(settings.ComposePrompt||Ue):vision?(settings.VisionPrompt||We):(settings.SystemPrompt||Jo(false));
     const input=messages.filter(m=>['user','assistant'].includes(m.role)).map(m=>({role:m.role,content:m.parts.map(p=>kn(m.role,p))}));
-    const req={model:a.model,input,instructions,store:false,stream:true};
-    // Share the original Responses tool definition and the panel's saved setting.
-    if(settings.WebSearch==='1'){
-      req.tools=Fo;
-      req.instructions+='\n\n'+bt();
-    }
-    check(read('enabled')&&read('session')?.access===a.access);
-    // Match the pinned adapter's Timeout bounds and remaining whole seconds.
-    // QX expects milliseconds on the transport, never in the Responses JSON.
-    const seconds=Math.min(he.max,Math.max(he.min,Number.parseInt(settings.Timeout,10)||he.default));
-    const raw=await call(API+'/responses',req,a.access,true,()=>O(started,seconds)*1000);
-    check(read('enabled')&&read('session')?.access===a.access);
+    const req={model:a.model,input,instructions:instructions+'\n\n'+bt(),store:false,stream:true};
+    if(parsed.mode==='chat'&&parsed.feature==='chat'&&settings.WebSearch==='1')req.tools=Fo;
+    const stage=compose||parsed.feature==='compose'?'写作请求':vision?'识图请求':req.tools?'联网请求':'普通问答';
+    const raw=await requestPlan(req,a,settings,started,stage);
+    const current=read('session');
+    check(read('enabled')&&current?.access===a.access&&current.model===a.model,'套餐或模型已切换，请重新提问');
     let completed,delta='';
     for(const line of raw.split(/\r?\n/)){
       if(!line.startsWith('data:'))continue;

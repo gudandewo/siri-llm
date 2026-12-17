@@ -11,7 +11,7 @@ function signed(client){
 }
 async function mock(r){
  calls++;assert.equal(r.opts.redirection,false);
- if(r.url!==api+'/responses')assert.equal(r.timeout,undefined);
+ if(r.url!==api+'/responses'){assert.equal(r.timeout,undefined);assert.equal(r.opts.policy,undefined)}
  const ok=b=>({statusCode:200,body:typeof b==='string'?b:JSON.stringify(b)});
  if(r.url===auth+'/.well-known/jwks.json')return ok({keys:[{...publicKey.export({format:'jwk'}),kid:'k'}]});
  if(r.url===auth+'/.well-known/openid-configuration')return ok({issuer:auth,revocation_endpoint:auth+'/revoke'});
@@ -53,7 +53,7 @@ async function start(renew=true){
  assert.equal(x.challenge,crypto.createHash('sha256').update(verifier).digest('hex'));
  return {state,code:'fake',client_id:'oaiapp_test'}
 }
-const ask=(question='hello',agent='Siri')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':agent},body:JSON.stringify({input:[{type:'message',message:{role:'user',content:question}}]})});
+const ask=(question='hello',agent='Siri')=>run('SiriLLM.request',{url:'https://prod-yabuli.qianwen.com/v1/sessions/responses',headers:{'user-agent':agent},body:JSON.stringify({configuration:{response_configuration_group_id:agent==='WritingTools'?'compose_none':agent==='VisualIntelligence'?'siri.visualIntelligence':'siri.multimodal.noRTI'},input:[{type:'message',message:{role:'user',content:question}}]})});
 (async()=>{
  const page=await run('QXLogin',{path,headers});assert.match(page.body,/Continue with ChatGPT/);
  new vm.Script(page.body.split('<script>')[1].split('</script>')[0]);
@@ -73,7 +73,8 @@ const ask=(question='hello',agent='Siri')=>run('SiriLLM.request',{url:'https://p
    await ask('hello',agent);
    assert.equal(calls,before+1);
    assert([seconds*1000,(seconds-1)*1000].includes(transportTimeout),agent);
-   assert.equal(payload.model,'demo');assert.equal(payload.tools[0].type,'web_search');
+   assert.equal(payload.model,'demo');
+   assert.deepEqual(payload.tools,agent==='Siri'?[{type:'web_search'}]:undefined);
  }
  delete db.SiriLLMSettings;
  const sk='SiriLLM.QXLogin.v1.session';

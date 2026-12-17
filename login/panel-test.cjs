@@ -28,6 +28,7 @@ async function test(q){
  vm.runInNewContext(fs.readFileSync(__dirname+'/panel.js','utf8'),ctx);
  assert(JSON.stringify(ctx.planCard()).includes('获取可用模型'));
  assert(!page.body.includes('套餐联网搜索')&&!page.body.includes('联网模型'));
+ assert(page.body.includes('仅用于 Siri 对话')&&page.body.includes('写作和识图不使用搜索'));
  assert(page.body.includes('L("WebSearch",p?"1":"0")'));
  assert(!(await invoke('search',{enabled:true})).ok);
  await ctx.planAction('models');
@@ -35,7 +36,7 @@ async function test(q){
  await ctx.planAction('enable',{model:'demo'});
  assert(ctx.s.plan.enabled);
  for(const WebSearch of ['1','0']){
-   const saved=await run('/siri-llm/api/save','POST',{'x-siri-token':t,'Content-Type':'application/json'},JSON.stringify({set:{WebSearch}}));
+   const saved=await run('/siri-llm/api/save','POST',{'x-siri-token':t,'Content-Type':'application/json'},JSON.stringify({set:{WebSearch,Policy:'测试策略组'}}));
    assert(JSON.parse(saved.body).ok);
    assert.equal((await invoke()).values.WebSearch,WebSearch);
    assert((await invoke()).plan.enabled);
@@ -54,11 +55,14 @@ async function test(q){
  const ask=()=>run('/v1/sessions/responses','POST',{'user-agent':'Siri'},JSON.stringify({input:[{type:'message',message:{role:'user',content:'hello'}}]}),'request');
  await ask();
  const ds=requests.at(-1);
+ assert.equal(ds.opts.policy,'测试策略组');
  assert.equal(new URL(ds.url).hostname,'api.deepseek.com');
  assert(JSON.stringify(ds.headers).includes(set.DeepSeekKey)&&!JSON.stringify(ds).includes('SECRET'));
  await ctx.switchRoute(false);assert(ctx.s.plan.enabled);
  await ask();
  const gpt=requests.at(-1);
+ assert.equal(gpt.opts.policy,'测试策略组');assert.equal(gpt.opts.redirection,false);
+ assert(!gpt.body.includes('测试策略组')&&!JSON.stringify(gpt.headers).includes('测试策略组'));
  assert.equal(new URL(gpt.url).hostname,'api.openai.com');
  assert(JSON.stringify(gpt.headers).includes('SECRET')&&!JSON.stringify(gpt).includes(set.DeepSeekKey));
  const first=await invoke();
