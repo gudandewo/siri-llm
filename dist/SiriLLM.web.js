@@ -290,6 +290,15 @@ function planStats(){
 async function clearPlanStats(){
   if(await Kt("清除套餐统计？","仅清除当前账号在本机的请求统计和记录。官方用量及 API Key 记录不变。",{confirm:"清除",danger:true}))await planAction("clearUsage")
 }
+function planPicker(p){
+  if(!p.signed||p.expired&&!p.renew)return [];
+  const button=(text,onclick,primary=false)=>W({text,onclick,primary,disabled:planBusy});
+  if(!planOptions.length)return [Ee(button(planBusy?"处理中…":p.model?"切换 ChatGPT 模型":"获取可用模型",()=>planAction("models"),true))];
+  const pick=d("select",{"aria-label":"ChatGPT 模型",disabled:planBusy,style:"width:100%;min-width:0;font:inherit;color:inherit;background:transparent;border:0"},
+    ...planOptions.map(([id,name])=>d("option",{value:id,selected:id===p.model},name)));
+  return [oe(pick),Ee(button("取消",()=>{planOptions=[];planRefresh()}),
+    button(p.enabled?"确认切换":"启用所选模型",()=>planAction("enable",{model:pick.value}),true))];
+}
 function routeCard(){
   const p=l.plan,c=l.config;
   if(!p?.signed&&!p?.enabled)return null;
@@ -297,7 +306,8 @@ function routeCard(){
   const canResume=p.signed&&p.model&&(!p.expired||p.renew);
   const target=p.enabled?c.ok&&c.label:canResume&&"ChatGPT";
   return ne({title:"当前使用",hint:current},
-    target?Ee(W({text:"切换到 "+target,primary:true,disabled:planBusy,onclick:()=>switchRoute(p.enabled)})):null,
+    ...planPicker(p),
+    target&&!planOptions.length?Ee(W({text:"切换到 "+target,primary:true,disabled:planBusy,onclick:()=>switchRoute(p.enabled)})):null,
     Oe(p.enabled?"下方是 API Key 配置。修改后请先保存，切换时会保留 ChatGPT 登录。":"下方配置用于当前问答。可在概览管理 ChatGPT 账号。"))
 }
 async function switchRoute(toAPI){
@@ -319,7 +329,7 @@ async function planAction(op,extra={}){
   if(planBusy)return;
   if(op==="logout"&&!await Kt("退出 ChatGPT？","会清除本机登录凭证并恢复 API Key 模式。",{confirm:"退出",danger:true}))return;
   if(["start","enable","disable"].includes(op)&&Object.keys(u).length){Ae("请先保存当前修改","bad");return}
-  planBusy=true;C("plan");
+  planBusy=true;C("plan");C("route");
   try{
     if(op==="start"){
       const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -353,10 +363,7 @@ function planCard(){
     }
     rows.push(Te("访问凭证",p.expired?(p.renew?"待续期":"已过期"):new Date(p.expires).toLocaleString()));
     if(!p.expired||p.renew){
-      if(planOptions.length){
-        const pick=d("select",{"aria-label":"ChatGPT 模型",style:"width:100%;font:inherit;color:inherit;background:transparent;border:0"},...planOptions.map(([id,name])=>d("option",{value:id,selected:id===p.model},name)));
-        rows.push(oe(pick),Ee(btn("启用所选模型",()=>planAction("enable",{model:pick.value}),true)))
-      }else rows.push(Ee(btn(p.model?"更换套餐模型":"获取可用模型",()=>planAction("models"),!p.enabled)));
+      rows.push(...planPicker(p));
       if(!p.enabled&&p.model&&!planOptions.length)rows.push(Ee(btn("启用 ChatGPT 套餐",()=>planAction("enable",{model:p.model}),true)))
     }
     if(p.enabled)rows.push(Ee(btn(l.config?.ok?"切换到 "+l.config.label+"（API Key）":"切回 API Key 模式",()=>planAction("disable"))));

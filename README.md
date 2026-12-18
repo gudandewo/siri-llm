@@ -48,6 +48,8 @@ https://raw.githubusercontent.com/gudandewo/siri-llm/0dcc77b8f5f55048c8134881636
 
 ### 切换到 DeepSeek 等服务商
 
+在「模型 → 当前使用」点「切换 ChatGPT 模型」，从账号返回的列表中选择，点「确认切换」。切换后核对顶部模型名。若当前使用 API Key，点「启用所选模型」会同时切到套餐模式。列表仅显示当前授权可选的模型，可能与 ChatGPT 客户端不同。
+
 「模型 → 当前使用」显示实际接管问答的服务商。配置好 DeepSeek 等服务商的密钥和模型，保存后可按提示切换。已有配置可直接点「切换到 DeepSeek」。取消切换只保存设置。切换保留 ChatGPT 登录，凭证有效时可点「切换到 ChatGPT」恢复。下方的「测试连接」只测试 API Key 配置。
 
 ### ChatGPT 数据和最近请求

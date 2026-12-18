@@ -40,6 +40,25 @@ async function test(q){
  assert(!(await invoke('effort',{model:'other',effort:'low'})).ok);
  await ctx.planAction('effort',{model:'demo',effort:'low'});
  assert.equal(ctx.l.plan.effort,'low');
+ const control=(name)=>ctx.routeCard().flat(Infinity).find(x=>x?.text===name||x?.tag===name);
+ sample={statusCode:200,body:JSON.stringify({models:[
+   {visibility:'list',slug:'demo',display_name:'Demo'},
+   {visibility:'list',slug:'second',display_name:'Second'},
+   {visibility:'hidden',slug:'hidden',display_name:'Hidden'}]})};
+ await control('切换 ChatGPT 模型').onclick();
+ assert.equal(control('select').children.length,2);
+ assert(control('select').children[0].props.selected);
+ control('取消').onclick();assert.equal(ctx.l.plan.model,'demo');
+ await control('切换 ChatGPT 模型').onclick();
+ const rows=ctx.routeCard().flat(Infinity);
+ rows.find(x=>x?.tag==='select').value='second';
+ await rows.find(x=>x?.text==='确认切换').onclick();
+ assert.equal((await invoke()).plan.model,'second');
+ assert.equal(ctx.l.plan.effort,'auto');
+ assert(!(await invoke('enable',{model:'hidden'})).ok);
+ await ctx.planAction('enable',{model:'demo'});
+ assert.equal(ctx.l.plan.effort,'low');
+ sample=null;
  for(const WebSearch of ['1','0']){
    const saved=await run('/siri-llm/api/save','POST',{'x-siri-token':t,'Content-Type':'application/json'},JSON.stringify({set:{WebSearch,Policy:'测试策略组'}}));
    assert(JSON.parse(saved.body).ok);
